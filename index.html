@@ -1,394 +1,1230 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>抓AI的錯小遊戲</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<style>
-/* Layout: 一欄式課堂互動頁。上方四個分頁（三個遊戲＋教師用），每個遊戲先看規則、再玩、最後看「怎麼查」。投影與手機都能用。 */
-:root{
-  --bg:#F2F5FA; --surface:#FFFFFF; --surface-2:#E8EDF6; --ink:#16213E; --ink-2:#4B5671; --line:#D3DAE8;
-  --accent:#E8702A; --on-accent:#16213E; --accent-text:#B8470F;
-  --good:#17704A; --good-bg:#DDF2E7; --bad:#B3302F; --bad-bg:#FBE3E1; --warn:#7A4E00; --warn-bg:#FCEFCB;
-  --shadow:0 1px 0 rgba(22,33,62,.06),0 10px 28px rgba(22,33,62,.07);
-  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0F1629; --surface:#18213B; --surface-2:#222D4D; --ink:#EDF1FA; --ink-2:#AAB4CE; --line:#2F3B5E;
-    --accent:#F08A45; --on-accent:#10172B; --accent-text:#F4A46C;
-    --good:#6FD6A2; --good-bg:#173A2C; --bad:#FF9A96; --bad-bg:#3E1D22; --warn:#F2C66B; --warn-bg:#3A2E12;
-    --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0F1629; --surface:#18213B; --surface-2:#222D4D; --ink:#EDF1FA; --ink-2:#AAB4CE; --line:#2F3B5E;
-  --accent:#F08A45; --on-accent:#10172B; --accent-text:#F4A46C;
-  --good:#6FD6A2; --good-bg:#173A2C; --bad:#FF9A96; --bad-bg:#3E1D22; --warn:#F2C66B; --warn-bg:#3A2E12;
-  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{
-  margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:18px; line-height:1.65;
-  padding-block:24px 72px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-p,h1,h2,h3,ul{margin:0}
-.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-.top{display:flex;align-items:center;gap:16px}
-.mark{flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
-.eyebrow{font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--accent-text)}
-h1{font-size:clamp(28px,5.5vw,44px);line-height:1.15;font-weight:900;text-wrap:balance}
-h2{font-size:clamp(22px,3.6vw,30px);line-height:1.25;font-weight:900;text-wrap:balance}
-h3{font-size:20px;line-height:1.3;font-weight:700}
-.sub{color:var(--ink-2)}
-.tabs{display:flex;flex-wrap:wrap;gap:10px}
-.tab{font:inherit;font-weight:700;min-height:52px;padding:0 20px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:clamp(20px,4vw,32px);display:flex;flex-direction:column;gap:20px;min-width:0}
-.lead{font-size:clamp(18px,2.6vw,22px)}
-.rules{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
-.row{display:flex;flex-wrap:wrap;gap:12px}
-.btn{font:inherit;font-weight:700;min-height:56px;padding:8px 24px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;line-height:1.3}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn:disabled{cursor:default}
-.btn:focus-visible,.tab:focus-visible,.sent:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.meta{display:flex;justify-content:space-between;font-weight:700;color:var(--ink-2)}
-.meta b{color:var(--ink)}
-.bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.think{font-weight:700;color:var(--accent-text)}
-.bubble{background:var(--surface-2);border-radius:22px 22px 22px 4px;padding:20px 24px;display:flex;flex-direction:column;gap:8px}
-.who{font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--ink-2)}
-.say{font-size:clamp(19px,2.8vw,26px);font-weight:500;line-height:1.75}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.choices .btn{font-size:clamp(20px,3.4vw,26px);min-height:68px}
-.btn.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
-.btn.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
-.reveal{display:flex;flex-direction:column;gap:12px;border-top:2px dashed var(--line);padding-top:20px}
-.verdict{align-self:flex-start;display:inline-block;font-weight:900;padding:4px 16px;border-radius:999px}
-.v-true{background:var(--good-bg);color:var(--good)}
-.v-false{background:var(--bad-bg);color:var(--bad)}
-.v-unsure{background:var(--warn-bg);color:var(--warn)}
-.chip{display:inline-block;padding:2px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:16px;margin-right:8px}
-.pts{font-weight:700}
-.sents{display:flex;flex-direction:column;gap:10px}
-.sent{font:inherit;text-align:left;width:100%;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:14px 18px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.sent .no{grid-row:1;font-weight:900;color:var(--ink-2);min-width:1.4em}
-.sent .tx{grid-column:2;font-size:clamp(19px,3vw,24px);font-weight:500}
-.sent .tag,.sent .why{grid-column:2;font-size:16px}
-.sent .tag{font-weight:700}
-.sent.flag{border-color:var(--warn);background:var(--warn-bg)}
-.sent.flag .tag{color:var(--warn)}
-.sent.hit{border-color:var(--good);background:var(--good-bg)}
-.sent.hit .tag{color:var(--good)}
-.sent.miss{border-color:var(--bad);background:var(--bad-bg)}
-.sent.miss .tag{color:var(--bad)}
-.sent.fa{border-color:var(--warn);background:var(--warn-bg)}
-.sent.fa .tag{color:var(--warn)}
-.sent:disabled{cursor:default}
-.sent .why{color:var(--ink-2)}
-.note{background:var(--warn-bg);color:var(--ink);border-radius:14px;padding:14px 18px}
-.result{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:14px;padding:16px 20px}
-.scn{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:16px;background:var(--surface-2)}
-.scn .q{font-size:clamp(19px,3vw,24px);font-weight:700}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.fb{font-weight:500}
-.tbl{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:17px}
-th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
-th{font-size:15px;letter-spacing:.06em;color:var(--ink-2)}
-.tips{padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>單位分類小達人｜時間、距離與速率單位</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-<div class="wrap">
-  <header class="top">
-    <div class="mark" aria-hidden="true">
-      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    /* 漂浮背景雲朵動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-10px) translateX(8px); }
+    }
+    .float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    /* 卡片彈出動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+      70% { transform: scale(1.05) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .card-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 錯誤搖晃動畫 */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-14px) rotate(-3deg); }
+      40% { transform: translateX(14px) rotate(3deg); }
+      60% { transform: translateX(-10px) rotate(-2deg); }
+      80% { transform: translateX(10px) rotate(2deg); }
+    }
+    .shake-error {
+      animation: shakeError 0.45s ease-in-out;
+    }
+
+    /* 正確放大光暈動畫 */
+    @keyframes pulseSuccess {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); box-shadow: 0 0 25px rgba(34, 197, 94, 0.6); }
+      100% { transform: scale(1); }
+    }
+    .pulse-success {
+      animation: pulseSuccess 0.4s ease-out;
+    }
+
+    /* 拖曳中的卡片樣式 */
+    .dragging-card {
+      opacity: 0.92;
+      transform: scale(1.08) rotate(3deg);
+      box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.25);
+      z-index: 50;
+      cursor: grabbing !important;
+      transition: none !important;
+    }
+
+    /* 分類籃子懸停高亮 */
+    .drop-zone-active-time {
+      transform: scale(1.04);
+      border-color: #f59e0b !important;
+      background-color: #fef3c7 !important;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.3);
+    }
+
+    .drop-zone-active-distance {
+      transform: scale(1.04);
+      border-color: #0ea5e9 !important;
+      background-color: #e0f2fe !important;
+      box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.3);
+    }
+
+    .drop-zone-active-speed {
+      transform: scale(1.04);
+      border-color: #f43f5e !important;
+      background-color: #ffe4e6 !important;
+      box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.3);
+    }
+
+    /* 3D 遊戲按鈕風格 */
+    .btn-3d {
+      transition: all 0.12s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    /* 星星粒子動畫 */
+    @keyframes starBurst {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
+    }
+    .star-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.5rem;
+      z-index: 100;
+      animation: starBurst 0.7s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5">
+
+  <!-- 背景裝飾 SVG -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-60">
+    <svg class="absolute top-6 left-6 w-24 h-16 text-white float-slow" viewBox="0 0 100 60" fill="currentColor">
+      <path d="M25,50 L75,50 C88,50 95,40 95,30 C95,18 85,10 73,12 C68,4 55,0 44,5 C33,10 28,20 28,25 C15,25 5,32 5,40 C5,46 14,50 25,50 Z"/>
+    </svg>
+    <svg class="absolute top-12 right-10 w-32 h-20 text-white float-slow" style="animation-delay: 2s;" viewBox="0 0 100 60" fill="currentColor">
+      <path d="M25,50 L75,50 C88,50 95,40 95,30 C95,18 85,10 73,12 C68,4 55,0 44,5 C33,10 28,20 28,25 C15,25 5,32 5,40 C5,46 14,50 25,50 Z"/>
+    </svg>
+  </div>
+
+  <!-- 頂部狀態列 -->
+  <header class="relative z-10 w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-lg border-4 border-indigo-200 px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xl sm:text-2xl shadow-md">
+        🎓
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-2xl font-black text-indigo-900 tracking-wide">單位分類小達人</h1>
+        <p class="text-xs sm:text-sm text-indigo-500 font-bold">國小數學：時間 vs 距離與長度 vs 速率</p>
+      </div>
     </div>
-    <div>
-      <p class="eyebrow">第4節　找錯大作戰</p>
-      <h1>抓AI的錯小遊戲</h1>
+
+    <!-- 分數與連勝徽章 -->
+    <div class="flex items-center gap-2 sm:gap-4">
+      <!-- 音效開關 -->
+      <button id="soundToggleBtn" onclick="toggleSound()" title="切換音效" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-lg transition cursor-pointer border-2 border-slate-200">
+        🔊
+      </button>
+
+      <!-- 連勝 -->
+      <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+        <span class="text-base sm:text-lg">🔥</span>
+        <div class="leading-tight">
+          <div class="text-[10px] sm:text-xs font-bold text-amber-700">連勝</div>
+          <div id="streakDisplay" class="text-sm sm:text-lg font-black text-amber-600">0</div>
+        </div>
+      </div>
+
+      <!-- 得分 -->
+      <div class="bg-emerald-100 border-2 border-emerald-300 rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+        <span class="text-base sm:text-lg">⭐</span>
+        <div class="leading-tight">
+          <div class="text-[10px] sm:text-xs font-bold text-emerald-700">得分</div>
+          <div id="scoreDisplay" class="text-sm sm:text-lg font-black text-emerald-600">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 進度條區塊 -->
+    <div class="w-full mt-2 pt-2 border-t border-indigo-100 flex items-center gap-3">
+      <div class="flex-1 h-3 bg-indigo-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <span id="progressText" class="text-xs font-black text-indigo-700 whitespace-nowrap">準備開始</span>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="遊戲選單">
-    <button class="tab" role="tab" id="tab-quick" data-tab="quick">快問快答</button>
-    <button class="tab" role="tab" id="tab-hide" data-tab="hide">找藏錯句</button>
-    <button class="tab" role="tab" id="tab-steps" data-tab="steps">三步驟配對</button>
-    <button class="tab" role="tab" id="tab-teacher" data-tab="teacher">老師怎麼用</button>
-  </nav>
+  <main class="relative z-10 w-full max-w-5xl flex-1 flex flex-col items-center justify-center my-3 sm:my-5">
 
-  <section class="card" id="panel-quick" role="tabpanel" aria-labelledby="tab-quick">
-    <h2>快問快答：AI說的對嗎？</h2>
-    <div id="quick-body" style="display:flex;flex-direction:column;gap:20px"></div>
-  </section>
+    <!-- 開始畫面 -->
+    <section id="startScreen" class="w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-4 border-indigo-200 p-5 sm:p-8 text-center max-w-3xl">
+      <div class="inline-block bg-indigo-100 text-indigo-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3">
+        國小數學互動練習（含六年級速率概念）
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-3">
+        把單位送回正確的家！
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base mb-5 leading-relaxed">
+        請用<strong>「拖曳」</strong>或<strong>「點擊下方分類箱」</strong>的方式，<br/>
+        分辨卡片屬於<strong>「時間」</strong>、<strong>「距離與長度」</strong>還是<strong>「速率」</strong>！
+      </p>
 
-  <section class="card" id="panel-hide" role="tabpanel" aria-labelledby="tab-hide" hidden>
-    <h2>找藏錯句：AI介紹玉山</h2>
-    <div id="hide-body" style="display:flex;flex-direction:column;gap:20px"></div>
-  </section>
+      <!-- 三類別預覽圖卡 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-left">
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-2xl">⏰</span>
+            <h3 class="font-black text-amber-800 text-base">時間單位</h3>
+          </div>
+          <p class="text-xs text-amber-700 font-medium leading-relaxed">
+            秒、分（分鐘）、時（小時）、日（天）、星期（週）、月、年
+          </p>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3.5">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-2xl">📏</span>
+            <h3 class="font-black text-sky-800 text-base">距離與長度單位</h3>
+          </div>
+          <p class="text-xs text-sky-700 font-medium leading-relaxed">
+            毫米 (mm)、公分 (cm)、公尺 (m)、公里 (km)
+          </p>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-2xl">🚀</span>
+            <h3 class="font-black text-rose-800 text-base">速率單位（三種表示法）</h3>
+          </div>
+          <ul class="text-xs text-rose-700 font-medium space-y-0.5">
+            <li>• <strong>口語</strong>：時速20公里</li>
+            <li>• <strong>比的用法</strong>：20公里：1小時</li>
+            <li>• <strong>比值用法</strong>：20公里/時</li>
+          </ul>
+        </div>
+      </div>
 
-  <section class="card" id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" hidden>
-    <h2>三步驟配對：該用哪一步？</h2>
-    <div id="steps-body" style="display:flex;flex-direction:column;gap:20px"></div>
-  </section>
+      <!-- 模式與題數選擇 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="startGame('basic', 10)" class="btn-3d w-full px-4 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-base cursor-pointer flex flex-col items-center justify-center gap-1">
+          <span>🌱 1. 時間與距離基礎挑戰</span>
+          <span class="text-xs font-bold opacity-90">共 10 題・二選一基礎練習</span>
+        </button>
+        <button onclick="startGame('mixed', 12)" class="btn-3d w-full px-4 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-black text-base cursor-pointer flex flex-col items-center justify-center gap-1">
+          <span>🌟 2. 時間、距離、速率綜合挑戰</span>
+          <span class="text-xs font-bold opacity-90">共 12 題・三類完整混合</span>
+        </button>
+        <button onclick="startGame('timed_endless', 0)" class="btn-3d w-full px-4 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-black text-base cursor-pointer flex flex-col items-center justify-center gap-1">
+          <span>⏱️ 3. 計時30秒無限挑戰</span>
+          <span class="text-xs font-bold opacity-90">限時 30 秒・挑戰最高連勝與題數</span>
+        </button>
+      </div>
+    </section>
 
-  <section class="card" id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher" hidden>
-    <h2>老師怎麼用</h2>
-    <p class="lead">三個遊戲都可以用一台投影機帶全班玩，也可以兩人一機各自玩。每一個都在練同一件事：先想，再選，最後去查。</p>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>節次</th><th>穿插位置</th><th>活動</th><th>時間</th><th>時間從哪裡挪</th></tr></thead>
-        <tbody>
-          <tr><td>第1節</td><td>口訣回顧後，暖身</td><td>快問快答「暖身組」（4題）</td><td>約8分鐘（時間不夠可只做前2題）</td><td>題目本身就是AI會答錯的示範，可取代大部分「教師示範」</td></tr>
-          <tr><td>第4節</td><td>教師示範的位置</td><td>三步驟配對（5題）</td><td>約6分鐘</td><td>取代「教師示範」的講解，學生用配對自己歸納三步驟</td></tr>
-          <tr><td>第4節</td><td>學生操作的前半</td><td>找藏錯句（玉山）</td><td>約7分鐘</td><td>學生操作縮為10分鐘，查證句數改為3句</td></tr>
-          <tr><td>第4節或下一節</td><td>收尾或下一節暖身</td><td>快問快答「收尾組」（5題）</td><td>約10分鐘</td><td>放在對照與歸納，或改作下一節的暖身</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>帶活動的小提醒</h3>
-    <ul class="tips">
-      <li>每題都要讓學生先想一想、一句一句檢查再按。每題都是一段有推理的話，錯的題目大多是某一步推理藏了錯，答完請學生指出「錯在哪一句」。全班一起玩時，可以用手勢或舉牌表態（對、不確定、錯），老師點多數人的選擇。</li>
-      <li>選「不確定」也有分，用意是鼓勵誠實。有些句子沒有出處，選「不確定」才是最好的答案。</li>
-      <li>每題答完一定要看「怎麼查」。至少挑一題，真的翻課本或用地圖查一次，學生才會覺得查證是做得到的事。</li>
-      <li>找藏錯句裡有一句很像真的（第一座國家公園）。學生沒找到時，用它帶出「很肯定的說法更要查」。</li>
-      <li>題目是一般常識，上課前請對照課本版本或可靠網站再核對一次。</li>
-      <li>想換成翰林國語或南一數學的內容，可以請 Claude 更換題目。</li>
-    </ul>
-  </section>
-</div>
+    <!-- 遊戲進行中畫面 -->
+    <section id="gamePlayArea" class="hidden w-full flex-1 flex flex-col items-center justify-between gap-4 sm:gap-6">
 
-<script>
-(function(){
-  var $=function(s,r){return (r||document).querySelector(s)};
-  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+      <!-- 提示訊息框 (替代 alert，並顯示即時鼓勵或錯誤提示) -->
+      <div id="feedbackBanner" class="w-full max-w-xl min-h-[52px] rounded-2xl px-4 py-2.5 flex items-center justify-center text-center font-bold text-sm sm:text-base transition-all duration-200 bg-white/80 border-2 border-indigo-100 text-slate-600 shadow-sm">
+        💡 拖曳卡片到下方分類箱，或直接點擊下方的分類箱！
+      </div>
 
-  /* ---------- 分頁 ---------- */
-  var TABS=['quick','hide','steps','teacher'];
-  function show(name){
-    if(TABS.indexOf(name)<0) name='quick';
-    TABS.forEach(function(t){
-      $('#panel-'+t).hidden=(t!==name);
-      $('#tab-'+t).setAttribute('aria-selected',t===name?'true':'false');
-    });
-  }
-  $$('.tab').forEach(function(b){
-    b.addEventListener('click',function(){
-      show(b.dataset.tab);
-      try{location.hash=b.dataset.tab}catch(e){}
-    });
-  });
-  window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+      <!-- 中央卡片舞台 -->
+      <div class="relative w-full flex items-center justify-center py-2 sm:py-3 min-h-[215px] sm:min-h-[245px]">
+        <!-- 卡片容器 -->
+        <div id="cardSlot" class="relative flex items-center justify-center w-full">
+          <!-- 動態產生的單位卡片會放在這裡 -->
+        </div>
+      </div>
 
-  /* ---------- 快問快答 ---------- */
-  var QUICK=[
-    {say:'蜘蛛是昆蟲。昆蟲的身體都分成頭、胸、腹三個部分，而且都有六隻腳。所以蜘蛛有六隻腳。',ans:'false',why:'錯在第一句。蜘蛛不是昆蟲，是蛛形類。蜘蛛的身體分成頭胸部和腹部兩個部分，有8隻腳。昆蟲才是頭、胸、腹三個部分、6隻腳。',how:'換地方查',where:'翻自然課本或動物圖鑑，數數看圖上蜘蛛的腳，再查「昆蟲」有哪些特徵。'},
-    {say:'蝙蝠會飛，但會飛不是分辨鳥類的標準。母蝙蝠把寶寶生下來，再用乳汁餵牠長大。會這樣照顧寶寶的動物是哺乳類。所以蝙蝠是哺乳類，不是鳥類。',ans:'true',why:'每一步都合理。分辨動物要看牠怎麼生寶寶、怎麼養寶寶，不是看會不會飛。蝙蝠是胎生、會哺乳，是哺乳類。',how:'換地方查',where:'翻自然課本或動物圖鑑，查「哺乳類」有哪些特徵。'},
-    {say:'比較小數的大小時，先看小數點後面的數字。9.11 小數點後面是 11，9.9 小數點後面是 9。11 比 9 大，所以 9.11 比 9.9 大。',ans:'false',why:'錯在最後一步，把「11」和「9」當成整數來比。小數要從左邊第一位開始，一位一位比：9.9 就是 9.90，十分位的 9 比 1 大，所以 9.9 比 9.11 大。',how:'換地方查',where:'先自己用數線或直式比比看（把 9.9 寫成 9.90），再對照數學課本。'},
-    {say:'某大學追蹤了數百位學生，發現每天吃巧克力的學生，期末平均成績比較高。所以只要每天吃巧克力，考試就會考100分。',ans:'unsure',why:'有兩個問題。第一，沒說是哪所大學、哪個研究，查不到出處。第二，「成績比較高」不代表是巧克力造成的，更不能說成「會考100分」。沒有出處又推得太遠，先不要相信。',how:'看來源',where:'問清楚：是哪一所大學？哪一篇研究？在哪裡看得到？研究真的說「吃了就會考100分」嗎？'},
-    {say:'一件原價100元的商品，先打8折，再打9折。打8折就是少付20%，打9折就是再少付10%，一共少付30%。所以最後只要付70元，等於打7折。',ans:'false',why:'錯在第三句，把兩次折扣直接相加了。第二次的9折，是用第一次打折後的80元來算：100 × 0.8 = 80，80 × 0.9 = 72，所以要付72元，等於打7.2折。AI算到好幾個步驟連在一起時，容易在中間出錯。',how:'換地方查',where:'自己算算看：先算出第一次打折後的價錢，再用這個價錢算第二次，最後再對照數學課本。'},
-    {say:'光在空氣中每秒約走30萬公里，聲音每秒只走約340公尺，光快非常多。打雷時，閃電和雷聲是同時發生的，但光先到達眼睛，聲音晚一點才到耳朵。所以會先看到閃電，才聽到雷聲。',ans:'true',why:'每一步都合理，數字也對。光比聲音快非常多，所以同一個地方發生的閃電和雷聲，光會先到。離得越遠，兩者相差的時間越久。',how:'換地方查',where:'自然課本或科學圖書，查「光的速度」和「聲音的速度」。'},
-    {say:'鯨魚住在海裡，身體是流線型，而且很會游泳。住在水裡、會游泳的動物就是魚類。所以鯨魚是魚類。',ans:'false',why:'錯在第三句。住在水裡、會游泳的動物不一定是魚類，例如海豚、海龜、蝦子。鯨魚用肺呼吸、胎生、會餵寶寶喝奶，是哺乳類。',how:'換地方查',where:'翻圖鑑或自然課本，查「魚類」和「哺乳類」怎麼分。'},
-    {say:'臺北101位在信義區。信義區是臺北市的行政區，不是新北市的。所以臺北101在臺北市，不在新北市。',ans:'true',why:'每一步都合理。臺北101位在臺北市信義區，信義區屬於臺北市。可以用地圖確認「信義區」屬於哪一個市。',how:'換地方查',where:'打開地圖，找到臺北101，看看它在哪一個縣市。'},
-    {say:'1/2 和 1/3 的分子都是1。分子一樣時，分母越大，表示把一個東西平分成越多份，每一份就越小。3 比 2 大，所以 1/3 比較小。因此 1/2 比 1/3 大。',ans:'true',why:'每一步都合理。同樣是1個單位，平分成2份，每一份比平分成3份大。',how:'換地方查',where:'畫圖或用分數條比比看，再對照數學課本。'}
-  ];
-  var Q={mode:'start',range:[0,QUICK.length],i:0,score:0,log:[]};
+      <!-- 分類目標箱容器 (支援 2 欄基礎模式或 3 欄綜合/無限模式) -->
+      <div id="dropZonesGrid" class="w-full grid grid-cols-3 gap-2 sm:gap-5 max-w-4xl">
 
-  function qStart(a,b){Q.range=[a,b];Q.i=a;Q.score=0;Q.log=[];Q.mode='play';qRender();}
+        <!-- 左邊：時間單位箱 -->
+        <div id="timeDropZone"
+             data-category="time"
+             onclick="handleZoneClick('time')"
+             class="group relative bg-gradient-to-b from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 border-3 sm:border-4 border-dashed border-amber-400 rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 shadow-lg min-h-[140px] sm:min-h-[180px]">
+          <div class="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl bg-amber-400/20 group-hover:scale-110 transition-transform flex items-center justify-center mb-1.5 sm:mb-2">
+            <!-- 時鐘 SVG 圖示 -->
+            <svg class="w-8 h-8 sm:w-12 sm:h-12 text-amber-600" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="26" fill="#FEF3C7" stroke="currentColor" stroke-width="4"/>
+              <path d="M32 16V32L42 38" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="32" cy="32" r="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <h3 class="text-sm sm:text-xl font-black text-amber-900">時間單位</h3>
+          <span class="mt-1 hidden sm:inline-block text-xs font-bold text-amber-700 bg-amber-200/70 px-2.5 py-0.5 rounded-full">
+            點我或拖曳至此
+          </span>
+        </div>
 
-  function qRender(){
-    var body=$('#quick-body');
-    if(Q.mode==='start'){
-      body.innerHTML=
-        '<p class="lead">AI說了一段話，每一步聽起來都很有道理。你先想一想，再選「對」「不確定」或「錯」。</p>'+
-        '<ul class="rules">'+
-          '<li>先想，再按。</li>'+
-          '<li>答對 +2 分。選「不確定」+1 分，誠實也很重要，但接下來要去查。</li>'+
-          '<li>有些句子沒有出處，選「不確定」才是最好的答案。</li>'+
-        '</ul>'+
-        '<div class="row">'+
-          '<button class="btn primary" id="q-all">全部 9 題</button>'+
-          '<button class="btn" id="q-a">暖身組 4 題</button>'+
-          '<button class="btn" id="q-b">收尾組 5 題</button>'+
-        '</div>';
-      $('#q-all').addEventListener('click',function(){qStart(0,9)});
-      $('#q-a').addEventListener('click',function(){qStart(0,4)});
-      $('#q-b').addEventListener('click',function(){qStart(4,9)});
-      return;
-    }
-    if(Q.mode==='end'){qEnd();return;}
-    var it=QUICK[Q.i],total=Q.range[1]-Q.range[0],n=Q.i-Q.range[0]+1;
-    body.innerHTML=
-      '<div class="meta"><span>第 '+n+' / '+total+' 題</span><span>分數 <b id="q-score">'+Q.score+'</b></span></div>'+
-      '<div class="bar" aria-hidden="true"><i id="q-bar"></i></div>'+
-      '<p class="think">先想一想：這段話每一步都合理嗎？一句一句檢查。</p>'+
-      '<div class="bubble"><span class="who">AI 說</span><p class="say">'+it.say+'</p></div>'+
-      '<div class="choices" id="q-choices">'+
-        '<button class="btn" data-c="true">對</button>'+
-        '<button class="btn" data-c="unsure">不確定</button>'+
-        '<button class="btn" data-c="false">錯</button>'+
-      '</div>'+
-      '<div class="reveal" id="q-reveal" aria-live="polite" hidden></div>';
-    $('#q-bar').style.width=((n-1)/total*100)+'%';
-    $$('#q-choices .btn').forEach(function(b){b.addEventListener('click',function(){qPick(b.dataset.c)})});
-  }
+        <!-- 中間：距離與長度單位箱 -->
+        <div id="distanceDropZone"
+             data-category="distance"
+             onclick="handleZoneClick('distance')"
+             class="group relative bg-gradient-to-b from-sky-50 to-sky-100 hover:from-sky-100 hover:to-sky-200 border-3 sm:border-4 border-dashed border-sky-400 rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 shadow-lg min-h-[140px] sm:min-h-[180px]">
+          <div class="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl bg-sky-400/20 group-hover:scale-110 transition-transform flex items-center justify-center mb-1.5 sm:mb-2">
+            <!-- 尺規 SVG 圖示 -->
+            <svg class="w-8 h-8 sm:w-12 sm:h-12 text-sky-600" viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="20" width="48" height="24" rx="4" fill="#E0F2FE" stroke="currentColor" stroke-width="4"/>
+              <path d="M18 20V29M28 20V26M38 20V29M48 20V26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="text-sm sm:text-xl font-black text-sky-900">距離與長度</h3>
+          <span class="mt-1 hidden sm:inline-block text-xs font-bold text-sky-700 bg-sky-200/70 px-2.5 py-0.5 rounded-full">
+            點我或拖曳至此
+          </span>
+        </div>
 
-  function qPick(c){
-    var it=QUICK[Q.i],pts=0;
-    if(c===it.ans)pts=2;else if(c==='unsure')pts=1;
-    Q.score+=pts;Q.log.push({it:it,pts:pts});
-    $$('#q-choices .btn').forEach(function(b){
-      b.disabled=true;
-      if(b.dataset.c===it.ans)b.classList.add('correct');
-      else if(b.dataset.c===c)b.classList.add('wrong');
-    });
-    $('#q-score').textContent=Q.score;
-    var v={'true':['v-true','這段話每一步都合理，是對的'],'false':['v-false','這段話有錯'],'unsure':['v-unsure','查不到出處，先不要相信']}[it.ans];
-    var msg=pts===2?'答對了 +2':(pts===1?'你選了「不確定」+1。誠實很好，接下來要去查。':'這題猜錯了 +0。沒關係，看看怎麼查。');
-    var last=(Q.i===Q.range[1]-1);
-    var r=$('#q-reveal');
-    r.hidden=false;
-    r.innerHTML=
-      '<span class="verdict '+v[0]+'">'+v[1]+'</span>'+
-      '<p class="pts">'+msg+'</p>'+
-      '<p>'+it.why+'</p>'+
-      '<p><span class="chip">'+it.how+'</span>'+it.where+'</p>'+
-      '<div class="row"><button class="btn primary" id="q-next">'+(last?'看結果':'下一題')+'</button></div>';
-    $('#q-next').addEventListener('click',function(){
-      Q.i++;
-      if(Q.i>=Q.range[1])Q.mode='end';
-      qRender();
-      $('#panel-quick').scrollIntoView({block:'start'});
-    });
-    $('#q-next').focus();
-  }
+        <!-- 右邊：速率單位箱 -->
+        <div id="speedDropZone"
+             data-category="speed"
+             onclick="handleZoneClick('speed')"
+             class="group relative bg-gradient-to-b from-rose-50 to-rose-100 hover:from-rose-100 hover:to-rose-200 border-3 sm:border-4 border-dashed border-rose-400 rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 shadow-lg min-h-[140px] sm:min-h-[180px]">
+          <div class="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl bg-rose-400/20 group-hover:scale-110 transition-transform flex items-center justify-center mb-1.5 sm:mb-2">
+            <!-- 碼表指針 SVG 圖示 -->
+            <svg class="w-8 h-8 sm:w-12 sm:h-12 text-rose-600" viewBox="0 0 64 64" fill="none">
+              <path d="M10 44A24 24 0 1 1 54 44" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M32 38L44 22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="32" cy="38" r="4" fill="currentColor"/>
+            </svg>
+          </div>
+          <h3 class="text-sm sm:text-xl font-black text-rose-900">速率單位</h3>
+          <span class="mt-1 hidden sm:inline-block text-xs font-bold text-rose-700 bg-rose-200/70 px-2.5 py-0.5 rounded-full">
+            距離 ÷ 時間
+          </span>
+        </div>
 
-  function qEnd(){
-    var total=Q.range[1]-Q.range[0],max=total*2;
-    var weak=Q.log.filter(function(l){return l.pts<2});
-    var list=weak.length?
-      '<h3>這幾題再用三步驟查一次</h3><ul class="rules">'+weak.map(function(l){return '<li>「'+l.it.say+'」　'+l.it.why+'</li>'}).join('')+'</ul>':
-      '<p>每一題都答對了。接下來，挑一題真的去課本查一查。</p>';
-    $('#quick-body').innerHTML=
-      '<p class="lead">你的分數：<b>'+Q.score+' / '+max+'</b></p>'+
-      '<p>重點不是全對，而是知道什麼時候要去查。</p>'+list+
-      '<div class="row"><button class="btn primary" id="q-again">再玩一次</button></div>';
-    $('#q-again').addEventListener('click',function(){Q.mode='start';qRender()});
-  }
+      </div>
+    </section>
 
-  /* ---------- 找藏錯句 ---------- */
-  var HIDE=[
-    {t:'玉山是台灣最高的山。',wrong:false,why:'正確。玉山是台灣第一高峰。'},
-    {t:'玉山的高度比台北101大樓還要矮。',wrong:true,why:'臺北101約508公尺，玉山約3,952公尺，玉山高很多。'},
-    {t:'玉山的高度約3,952公尺。',wrong:false,why:'正確。玉山約3,952公尺，是臺灣最高峰。'},
-    {t:'玉山在冬天，山頂有時候會下雪。',wrong:false,why:'正確。冬天高山氣溫很低，玉山山頂有時會下雪。'},
-    {t:'玉山位在新北市。',wrong:true,why:'玉山不在新北市。玉山主要在南投、嘉義、高雄、花蓮一帶。'},
-    {t:'玉山國家公園是台灣第一座國家公園。',wrong:true,why:'第一座是墾丁國家公園（1984年），玉山國家公園是第二座（1985年）。這句很像真的，所以更要查。'}
-  ];
-  var H={flag:{},checked:false,hint:false};
+    <!-- 結算畫面 Modal -->
+    <section id="resultScreen" class="hidden w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-indigo-300 p-6 sm:p-8 text-center">
+      <div id="resultBadge" class="text-5xl sm:text-6xl mb-2">🏆</div>
+      <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-indigo-900 mb-1">挑戰完成！</h2>
+      <p id="resultSubtitle" class="text-slate-500 font-bold text-sm sm:text-base mb-5">你真是太棒了！</p>
 
-  function hRender(){
-    var body=$('#hide-body'),total=HIDE.filter(function(x){return x.wrong}).length;
-    var found=0,miss=0,fa=0;
-    HIDE.forEach(function(s,i){
-      var f=!!H.flag[i];
-      if(s.wrong&&f)found++;else if(s.wrong&&!f)miss++;else if(!s.wrong&&f)fa++;
-    });
-    var html='<p class="think">先想：你已經知道玉山的哪些事？先在學習單寫3件事，再來抓錯。</p>'+
-      '<p>AI寫了下面6句話，裡面藏了 <b>'+total+'</b> 個錯誤。點一下你覺得有錯的句子。</p>'+
-      '<div class="bubble"><span class="who">AI 介紹：玉山</span><div class="sents">';
-    HIDE.forEach(function(s,i){
-      var f=!!H.flag[i],cls='',tag='';
-      if(H.checked){
-        if(s.wrong&&f){cls='hit';tag='抓到了！這句有錯'}
-        else if(s.wrong){cls='miss';tag='漏掉了：這句有錯'}
-        else if(f){cls='fa';tag='這句其實是對的'}
-        else{tag='這句是對的'}
-      }else if(f){cls='flag';tag='我覺得有錯'}
-      html+='<button class="sent '+cls+'" data-i="'+i+'" aria-pressed="'+f+'"'+(H.checked?' disabled':'')+'>'+
-        '<span class="no">'+(i+1)+'</span><span class="tx">'+s.t+'</span>'+
-        (tag?'<span class="tag">'+tag+'</span>':'')+
-        (H.checked?'<span class="why">'+s.why+'</span>':'')+'</button>';
-    });
-    html+='</div></div>';
-    if(H.hint&&!H.checked){
-      html+='<div class="note">提示：看數字合不合理、地點對不對。「第一」「最」這種很肯定的說法，要特別查。查的時候用三步驟：看來源、換地方查、問課本或老師。</div>';
-    }
-    if(H.checked){
-      html+='<div class="result"><p><b>找到 '+found+' / '+total+' 個錯誤</b></p>'+
-        (fa?'<p>有 '+fa+' 句其實是對的。先查再說，不要冤枉AI。</p>':'')+
-        (miss?'<p>漏掉 '+miss+' 個。下次遇到很肯定的說法，就多查一步。</p>':'<p>全部找出來了！</p>')+'</div>';
-    }
-    html+='<div class="row">'+
-      (H.checked?'':'<button class="btn primary" id="h-check">檢查答案</button><button class="btn" id="h-hint">'+(H.hint?'收起提示':'看提示')+'</button>')+
-      '<button class="btn'+(H.checked?' primary':'')+'" id="h-reset">重玩</button></div>';
-    body.innerHTML=html;
-    $$('.sent',body).forEach(function(b){
-      b.addEventListener('click',function(){
-        var i=b.dataset.i;H.flag[i]=!H.flag[i];hRender();
-        var again=$('.sent[data-i="'+i+'"]');if(again)again.focus();
-      });
-    });
-    var c=$('#h-check');if(c)c.addEventListener('click',function(){H.checked=true;hRender()});
-    var h=$('#h-hint');if(h)h.addEventListener('click',function(){H.hint=!H.hint;hRender()});
-    $('#h-reset').addEventListener('click',function(){H={flag:{},checked:false,hint:false};hRender()});
-  }
+      <!-- 數據統計卡片 -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+          <div class="text-xs font-bold text-emerald-700">總得分</div>
+          <div id="finalScore" class="text-xl sm:text-3xl font-black text-emerald-600">0</div>
+        </div>
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3">
+          <div id="finalMiddleLabel" class="text-xs font-bold text-indigo-700">一次答對率</div>
+          <div id="finalAccuracy" class="text-xl sm:text-3xl font-black text-indigo-600">100%</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+          <div id="finalRightLabel" class="text-xs font-bold text-amber-700">花費時間</div>
+          <div id="finalTime" class="text-xl sm:text-3xl font-black text-amber-600">0秒</div>
+        </div>
+      </div>
 
-  /* ---------- 三步驟配對 ---------- */
-  var STEPLABEL={source:'看來源',other:'換地方查',ask:'問課本或老師'};
-  var STEPS=[
-    {s:'AI說：「有研究證明……」，但沒說是誰做的研究。',a:'source',why:'沒有出處的話，要先問清楚：是誰做的？在哪裡看得到？這就是「看來源」。'},
-    {s:'AI說鯨魚是魚類，你覺得怪怪的，想看看書上怎麼說。',a:'other',why:'拿課本、圖鑑來對照，就是「換地方查」。'},
-    {s:'你查了課本和圖鑑，兩個地方的說法不一樣，你還是不確定。',a:'ask',why:'查了還是不確定時，就請老師或懂的大人幫忙判斷。'},
-    {s:'AI給了一個書名和網址，說答案就在那裡。',a:'source',why:'AI給的出處也可能是編的。先確定這個出處是真的、可靠的，就是「看來源」。'},
-    {s:'AI說臺北101在新北市，你打開地圖看看。',a:'other',why:'換一個地方（地圖）來對照，就是「換地方查」。'}
-  ];
-  var S={ans:{}};
+      <!-- 錯題複習區 / 滿分稱讚區 -->
+      <div id="reviewContainer" class="text-left bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 mb-6 max-h-60 overflow-y-auto">
+        <!-- 動態填入複習內容 -->
+      </div>
 
-  function sRender(){
-    var body=$('#steps-body');
-    var done=Object.keys(S.ans).length,right=0;
-    STEPS.forEach(function(x,i){if(S.ans[i]===x.a)right++});
-    var html='<p class="lead">每個情況，該用「看來源」「換地方查」還是「問課本或老師」？選一個。</p>'+
-      '<div class="meta"><span>已完成 '+done+' / '+STEPS.length+'</span><span>答對 <b>'+right+'</b></span></div>';
-    STEPS.forEach(function(x,i){
-      var picked=S.ans[i];
-      html+='<div class="scn"><p class="q">'+x.s+'</p><div class="opts">';
-      ['source','other','ask'].forEach(function(k){
-        var cls='btn';
-        if(picked){
-          if(k===x.a)cls+=' correct';else if(k===picked)cls+=' wrong';
-        }
-        html+='<button class="'+cls+'" data-i="'+i+'" data-k="'+k+'"'+(picked?' disabled':'')+'>'+STEPLABEL[k]+'</button>';
-      });
-      html+='</div>';
-      if(picked){
-        html+='<p class="fb"><b>'+(picked===x.a?'答對了。':'再想想。這題要用「'+STEPLABEL[x.a]+'」。')+'</b>'+x.why+'</p>';
+      <div class="flex flex-col sm:flex-row justify-center gap-3">
+        <button onclick="restartSameMode()" class="btn-3d px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-black text-lg cursor-pointer">
+          🔄 再玩一次
+        </button>
+        <button onclick="backToHome()" class="btn-3d px-6 py-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-lg cursor-pointer">
+          🏠 回到首頁
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾小提示 -->
+  <footer class="relative z-10 text-center text-xs text-slate-500 font-medium pb-1">
+    支援滑鼠拖曳、觸控拖曳與直接點擊分類箱操作
+  </footer>
+
+  <script>
+    /**
+     * 國小數學：時間、距離/長度、速率單位題庫
+     * 速率包含三種呈現方式：
+     * 1. 口語用法（如：時速 20 公里）
+     * 2. 比的用法（如：20 公里：1 小時）
+     * 3. 比值的用法（如：20 公里/時）
+     */
+    const UNIT_BANK = [
+      // === 時間單位 (Time Units) ===
+      {
+        id: 'sec',
+        name: '秒',
+        symbol: 'sec / s',
+        category: 'time',
+        emoji: '⏱️',
+        example: '眨一下眼睛大約 1 秒',
+        explanation: '「秒」是很短的時間單位，60 秒等於 1 分鐘。'
+      },
+      {
+        id: 'min',
+        name: '分鐘',
+        symbol: 'min',
+        category: 'time',
+        emoji: '⏲️',
+        example: '下課休息時間有 10 分鐘',
+        explanation: '「分 / 分鐘」是時間單位，1 小時有 60 分鐘。'
+      },
+      {
+        id: 'hour',
+        name: '小時',
+        symbol: 'hr / h',
+        category: 'time',
+        emoji: '🕰️',
+        example: '看一場電影大約 2 小時',
+        explanation: '「時 / 小時」是時間單位，一天有 24 小時。'
+      },
+      {
+        id: 'day',
+        name: '日（天）',
+        symbol: 'day',
+        category: 'time',
+        emoji: '☀️',
+        example: '地球自轉一圈是 1 日',
+        explanation: '「日 / 天」是計算日子的時間單位，一星期有 7 天。'
+      },
+      {
+        id: 'week',
+        name: '星期（週）',
+        symbol: 'week',
+        category: 'time',
+        emoji: '📅',
+        example: '星期一到星期日共 1 週',
+        explanation: '「星期 / 週」是時間單位，1 個星期有 7 天。'
+      },
+      {
+        id: 'month',
+        name: '月',
+        symbol: 'month',
+        category: 'time',
+        emoji: '🌙',
+        example: '暑假大約有 2 個月',
+        explanation: '「月」是時間單位，一年有 12 個月。'
+      },
+      {
+        id: 'year',
+        name: '年',
+        symbol: 'year',
+        category: 'time',
+        emoji: '🎂',
+        example: '每過 1 年我們就長大一歲',
+        explanation: '「年」是較長的時間單位，平年有 365 天，閏年有 366 天。'
+      },
+
+      // === 距離與長度單位 (Distance / Length Units) ===
+      {
+        id: 'mm',
+        name: '毫米',
+        symbol: 'mm',
+        category: 'distance',
+        emoji: '🐜',
+        example: '10 元硬幣的厚度大約 2 毫米',
+        explanation: '「毫米 (mm)」是很小的長度單位，1 公分 = 10 毫米。'
+      },
+      {
+        id: 'cm',
+        name: '公分',
+        symbol: 'cm',
+        category: 'distance',
+        emoji: '✏️',
+        example: '一支新鉛筆大約長 18 公分',
+        explanation: '「公分 (cm)」是常用的長度單位，直尺上的一大格就是 1 公分。'
+      },
+      {
+        id: 'm',
+        name: '公尺',
+        symbol: 'm',
+        category: 'distance',
+        emoji: '🏫',
+        example: '教室的黑板大約長 4 公尺',
+        explanation: '「公尺 (m)」用來量教室或操場長度，1 公尺 = 100 公分。'
+      },
+      {
+        id: 'km',
+        name: '公里',
+        symbol: 'km',
+        category: 'distance',
+        emoji: '🛣️',
+        example: '台北到高雄的距離大約 350 公里',
+        explanation: '「公里 (km)」用來測量很長的距離，1 公里 = 1000 公尺。'
+      },
+
+      // === 速率單位 (Speed / Rate Units) - 三種呈現方式 ===
+      // 1. 口語用法
+      {
+        id: 'speed_spoken_hr',
+        name: '時速 20 公里',
+        symbol: '口語用法',
+        category: 'speed',
+        emoji: '🚲',
+        example: '爸爸在河濱公園騎腳踏車的時速 20 公里',
+        explanation: '「時速 20 公里」是速率的【口語用法】，表示平均 1 小時移動 20 公里（同時有時間與距離）。'
+      },
+      {
+        id: 'speed_spoken_min',
+        name: '分速 80 公尺',
+        symbol: '口語用法',
+        category: 'speed',
+        emoji: '🚶',
+        example: '小美早上走路去上學的分速 80 公尺',
+        explanation: '「分速 80 公尺」是速率的【口語用法】，表示平均 1 分鐘移動 80 公尺。'
+      },
+      {
+        id: 'speed_spoken_sec',
+        name: '秒速 6 公尺',
+        symbol: '口語用法',
+        category: 'speed',
+        emoji: '🏃',
+        example: '運動會百米賽跑選手的秒速 6 公尺',
+        explanation: '「秒速 6 公尺」是速率的【口語用法】，表示平均 1 秒鐘移動 6 公尺。'
+      },
+
+      // 2. 比的用法（使用冒號 ：）
+      {
+        id: 'speed_ratio_hr',
+        name: '40 公里：1 小時',
+        symbol: '比的用法',
+        category: 'speed',
+        emoji: '🚌',
+        example: '公車在市區行駛 40 公里花了 1 小時',
+        explanation: '「40 公里：1 小時」是速率的【比的用法】，用冒號把「距離」和「時間」寫成比的形式。'
+      },
+      {
+        id: 'speed_ratio_min',
+        name: '60 公尺：1 分鐘',
+        symbol: '比的用法',
+        category: 'speed',
+        emoji: '🏊',
+        example: '哥哥在游泳池游 60 公尺花了 1 分鐘',
+        explanation: '「60 公尺：1 分鐘」是速率的【比的用法】，表示每 1 分鐘游 60 公尺。'
+      },
+      {
+        id: 'speed_ratio_sec',
+        name: '10 公尺：1 秒',
+        symbol: '比的用法',
+        category: 'speed',
+        emoji: '🐆',
+        example: '獵豹在草原衝刺 10 公尺只花 1 秒',
+        explanation: '「10 公尺：1 秒」是速率的【比的用法】，同時呈現移動距離與花費時間。'
+      },
+
+      // 3. 比值的用法（使用斜線 /，即距離 ÷ 時間）
+      {
+        id: 'speed_val_hr',
+        name: '40 公里/時',
+        symbol: '比值的用法',
+        category: 'speed',
+        emoji: '🚌',
+        example: '公車在市區行駛的速率是 40 公里/時',
+        explanation: '「40 公里/時」是速率的【比值的用法】，斜線「/」代表「每」，意思是每小時行駛 40 公里。'
+      },
+      {
+        id: 'speed_val_min',
+        name: '80 公尺/分',
+        symbol: '比值的用法',
+        category: 'speed',
+        emoji: '🛴',
+        example: '弟弟在公園滑滑板車的速率是 80 公尺/分',
+        explanation: '「80 公尺/分」是速率的【比值的用法】，代表每分鐘前進 80 公尺。'
+      },
+      {
+        id: 'speed_val_sec',
+        name: '5 公尺/秒',
+        symbol: '比值的用法',
+        category: 'speed',
+        emoji: '🪁',
+        example: '微風吹動風箏飛行的速率是 5 公尺/秒',
+        explanation: '「5 公尺/秒」是速率的【比值的用法】，也就是常見的 m/s。'
+      },
+      {
+        id: 'speed_val_en',
+        name: '60 km/h',
+        symbol: '比值的用法 (英文)',
+        category: 'speed',
+        emoji: '🚗',
+        example: '汽車在省道行駛，儀表板顯示 60 km/h',
+        explanation: '「60 km/h」是速率的【比值的用法】，km 是公里、h 是小時，合起來就是每小時 60 公里！'
       }
-      html+='</div>';
-    });
-    if(done===STEPS.length){
-      html+='<div class="result"><p><b>全部完成：答對 '+right+' / '+STEPS.length+'</b></p><p>回到「抓AI的錯」任務，每查一句，就想一想自己用了哪一步。</p></div>';
+    ];
+
+    // === 遊戲狀態管理 ===
+    let gameState = {
+      deck: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      mode: 'mixed',
+      totalQuestions: 12,
+      firstTryCorrectCount: 0,
+      solvedCount: 0,
+      currentCardHadError: false,
+      missedUnits: [],
+      startTime: 0,
+      timeRemaining: 30,
+      timerInterval: null,
+      isProcessing: false,
+      soundEnabled: true
+    };
+
+    // === Web Audio API 音效合成器 (無需外部音檔) ===
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
     }
-    html+='<div class="row"><button class="btn'+(done===STEPS.length?' primary':'')+'" id="s-reset">重玩</button></div>';
-    body.innerHTML=html;
-    $$('.opts .btn',body).forEach(function(b){
-      b.addEventListener('click',function(){
-        S.ans[b.dataset.i]=b.dataset.k;sRender();
-        var nxt=$$('.scn')[+b.dataset.i];if(nxt){var fb=$('.fb',nxt);if(fb)fb.scrollIntoView({block:'nearest'})}
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      if (gameState.soundEnabled) {
+        initAudio();
+        playTone(523.25, 'sine', 0.1, 0);
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0, gainVal = 0.18) {
+      if (!gameState.soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playCorrectSound() {
+      // 愉快的上行三和弦音效
+      playTone(523.25, 'triangle', 0.18, 0, 0.2);     // C5
+      playTone(659.25, 'triangle', 0.18, 0.08, 0.2);  // E5
+      playTone(783.99, 'triangle', 0.3, 0.16, 0.22);  // G5
+    }
+
+    function playWrongSound() {
+      // 溫和的提醒低音
+      playTone(240, 'sawtooth', 0.18, 0, 0.12);
+      playTone(190, 'sawtooth', 0.25, 0.12, 0.12);
+    }
+
+    function playVictorySound() {
+      // 過關歡呼音效
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => {
+        playTone(n, 'triangle', 0.28, idx * 0.11, 0.22);
       });
-    });
-    $('#s-reset').addEventListener('click',function(){S={ans:{}};sRender()});
-  }
+    }
 
-  qRender();hRender();sRender();
-  show(location.hash.slice(1));
-})();
-</script>
+    // === 陣列洗牌工具 ===
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
-</body></html>
+    // === 開始遊戲 ===
+    function startGame(mode, questionCount) {
+      initAudio();
+      playTone(440, 'sine', 0.12, 0);
+
+      // 清除前一場可能殘留的計時器
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+
+      gameState.mode = mode;
+      gameState.totalQuestions = questionCount;
+
+      const timeUnits = shuffleArray(UNIT_BANK.filter(u => u.category === 'time'));
+      const distUnits = shuffleArray(UNIT_BANK.filter(u => u.category === 'distance'));
+      const speedUnits = shuffleArray(UNIT_BANK.filter(u => u.category === 'speed'));
+
+      const speedZone = document.getElementById('speedDropZone');
+      const dropZonesGrid = document.getElementById('dropZonesGrid');
+
+      let selected = [];
+      if (mode === 'basic') {
+        // 關卡 1：時間與距離基礎挑戰（隱藏速率箱，專注時間與距離二分類）
+        speedZone.classList.add('hidden');
+        dropZonesGrid.className = 'w-full grid grid-cols-2 gap-3 sm:gap-6 max-w-2xl';
+        selected = shuffleArray([
+          ...timeUnits.slice(0, 5),
+          ...distUnits.slice(0, 5)
+        ]);
+      } else if (mode === 'mixed') {
+        // 關卡 2：時間、距離、速率單位綜合挑戰
+        speedZone.classList.remove('hidden');
+        dropZonesGrid.className = 'w-full grid grid-cols-3 gap-2 sm:gap-5 max-w-4xl';
+
+        const spoken = shuffleArray(speedUnits.filter(u => u.symbol.includes('口語')));
+        const ratio = shuffleArray(speedUnits.filter(u => u.symbol.includes('比的用法')));
+        const ratioVal = shuffleArray(speedUnits.filter(u => u.symbol.includes('比值')));
+        const pickedSpeed = [
+          ...spoken.slice(0, 2),
+          ...ratio.slice(0, 2),
+          ...ratioVal.slice(0, 2)
+        ].slice(0, 5);
+
+        selected = shuffleArray([
+          ...timeUnits.slice(0, 4),
+          ...distUnits.slice(0, 3),
+          ...pickedSpeed
+        ]);
+      } else if (mode === 'timed_endless') {
+        // 關卡 3：計時 30 秒無限挑戰（三類全開，題庫洗牌無限循環）
+        speedZone.classList.remove('hidden');
+        dropZonesGrid.className = 'w-full grid grid-cols-3 gap-2 sm:gap-5 max-w-4xl';
+        selected = shuffleArray([...UNIT_BANK]);
+      }
+
+      gameState.deck = selected;
+      gameState.currentIndex = 0;
+      gameState.score = 0;
+      gameState.streak = 0;
+      gameState.maxStreak = 0;
+      gameState.firstTryCorrectCount = 0;
+      gameState.solvedCount = 0;
+      gameState.currentCardHadError = false;
+      gameState.missedUnits = [];
+      gameState.startTime = Date.now();
+      gameState.timeRemaining = 30;
+      gameState.isProcessing = false;
+
+      // 切換畫面
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('gamePlayArea').classList.remove('hidden');
+
+      if (mode === 'timed_endless') {
+        startCountdownTimer();
+      }
+
+      updateHUD();
+      setFeedback('💡 拖曳卡片到下方分類箱，或直接點擊分類箱！', 'neutral');
+      renderCurrentCard();
+    }
+
+    // === 30 秒倒數計時器（關卡 3 專用） ===
+    function startCountdownTimer() {
+      updateHUD();
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeRemaining -= 1;
+        if (gameState.timeRemaining <= 5 && gameState.timeRemaining > 0) {
+          playTone(880, 'sine', 0.08, 0, 0.12);
+        }
+        if (gameState.timeRemaining <= 0) {
+          gameState.timeRemaining = 0;
+          clearInterval(gameState.timerInterval);
+          gameState.timerInterval = null;
+          endGame();
+        } else {
+          updateHUD();
+        }
+      }, 1000);
+    }
+
+    function restartSameMode() {
+      startGame(gameState.mode, gameState.totalQuestions);
+    }
+
+    function backToHome() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('gamePlayArea').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      const bar = document.getElementById('progressBar');
+      bar.style.width = '0%';
+      bar.className = 'h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300';
+      document.getElementById('progressText').textContent = '準備開始';
+    }
+
+    // === 更新頂部狀態與進度條 ===
+    function updateHUD() {
+      document.getElementById('scoreDisplay').textContent = gameState.score;
+      document.getElementById('streakDisplay').textContent = gameState.streak;
+
+      const bar = document.getElementById('progressBar');
+      const textEl = document.getElementById('progressText');
+
+      if (gameState.mode === 'timed_endless') {
+        const percent = (gameState.timeRemaining / 30) * 100;
+        bar.style.width = `${percent}%`;
+        bar.className = gameState.timeRemaining <= 10
+          ? 'h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-300'
+          : 'h-full bg-gradient-to-r from-amber-400 to-rose-500 rounded-full transition-all duration-300';
+        textEl.textContent = `⏱️ 剩餘 ${gameState.timeRemaining} 秒（已答對 ${gameState.solvedCount} 題）`;
+      } else {
+        const currentNum = Math.min(gameState.currentIndex + 1, gameState.totalQuestions);
+        const percent = (gameState.currentIndex / gameState.totalQuestions) * 100;
+        bar.style.width = `${percent}%`;
+        bar.className = 'h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300';
+        textEl.textContent = `第 ${currentNum} / ${gameState.totalQuestions} 題`;
+      }
+    }
+
+    // === 設定上方提示橫幅 ===
+    function setFeedback(text, type = 'neutral') {
+      const banner = document.getElementById('feedbackBanner');
+      banner.textContent = text;
+
+      banner.className = 'w-full max-w-xl min-h-[52px] rounded-2xl px-4 py-2.5 flex items-center justify-center text-center font-bold text-sm sm:text-base transition-all duration-200 border-2 shadow-sm ';
+
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+      } else if (type === 'error') {
+        banner.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+      } else {
+        banner.classList.add('bg-white/90', 'border-indigo-200', 'text-slate-700');
+      }
+    }
+
+    // === 渲染目前卡片並綁定 Pointer 拖曳事件 ===
+    function renderCurrentCard() {
+      const slot = document.getElementById('cardSlot');
+      slot.innerHTML = '';
+
+      if (gameState.mode === 'timed_endless') {
+        // 無限挑戰模式：若牌組抽完則重新洗牌補充
+        if (gameState.currentIndex >= gameState.deck.length) {
+          gameState.deck = shuffleArray([...UNIT_BANK]);
+          gameState.currentIndex = 0;
+        }
+      } else if (gameState.currentIndex >= gameState.deck.length) {
+        endGame();
+        return;
+      }
+
+      gameState.currentCardHadError = false;
+      const unit = gameState.deck[gameState.currentIndex];
+      const displayQuestionNum = gameState.mode === 'timed_endless'
+        ? gameState.solvedCount + 1
+        : gameState.currentIndex + 1;
+
+      const card = document.createElement('div');
+      card.id = 'activeUnitCard';
+      card.className = 'card-pop-in relative w-72 sm:w-80 bg-white rounded-3xl shadow-2xl border-4 border-indigo-400 p-5 sm:p-6 flex flex-col items-center text-center cursor-grab touch-none select-none';
+
+      // 若為速率卡片，給標籤加上特別的醒目色彩
+      const badgeStyle = unit.category === 'speed'
+        ? 'bg-rose-100 text-rose-700 border border-rose-200'
+        : 'bg-slate-100 text-indigo-600';
+
+      card.innerHTML = `
+        <div class="w-full flex justify-between items-center mb-1">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+            第 ${displayQuestionNum} 題
+          </span>
+          <span class="text-xs font-bold text-slate-400">拖曳或點下方箱子</span>
+        </div>
+        <div class="text-5xl sm:text-6xl my-2 drop-shadow-sm">${unit.emoji}</div>
+        <div class="text-2xl sm:text-3xl font-black text-slate-800 tracking-wide">${unit.name}</div>
+        <div class="mt-1.5 px-3 py-0.5 rounded-xl font-bold text-xs sm:text-sm ${badgeStyle}">
+          ${unit.symbol}
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 w-full text-xs sm:text-sm text-slate-500 font-medium">
+          例：${unit.example}
+        </div>
+      `;
+
+      slot.appendChild(card);
+      attachDragHandlers(card);
+    }
+
+    // === 統一 Pointer Events 拖曳邏輯 (同時支援滑鼠與觸控螢幕) ===
+    function attachDragHandlers(card) {
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let currentY = 0;
+
+      const timeZone = document.getElementById('timeDropZone');
+      const distZone = document.getElementById('distanceDropZone');
+      const speedZone = document.getElementById('speedDropZone');
+
+      card.addEventListener('pointerdown', (e) => {
+        if (gameState.isProcessing) return;
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging-card');
+        card.classList.remove('card-pop-in');
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+
+        const rotateDeg = currentX * 0.04;
+        card.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.06) rotate(${rotateDeg}deg)`;
+
+        // 偵測是否懸停在分類箱上方
+        const hoveredZone = detectHoveredZone(e.clientX, e.clientY);
+        timeZone.classList.toggle('drop-zone-active-time', hoveredZone === 'time');
+        distZone.classList.toggle('drop-zone-active-distance', hoveredZone === 'distance');
+        speedZone.classList.toggle('drop-zone-active-speed', hoveredZone === 'speed');
+      });
+
+      const endDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging-card');
+        timeZone.classList.remove('drop-zone-active-time');
+        distZone.classList.remove('drop-zone-active-distance');
+        speedZone.classList.remove('drop-zone-active-speed');
+
+        const droppedCategory = detectHoveredZone(e.clientX, e.clientY);
+
+        if (droppedCategory) {
+          // 放進了某個分類箱
+          card.style.transform = '';
+          evaluateAnswer(droppedCategory, e.clientX, e.clientY);
+        } else {
+          // 彈回原位
+          card.style.transition = 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          card.style.transform = 'translate(0px, 0px)';
+          setTimeout(() => {
+            if (card) card.style.transition = '';
+          }, 260);
+        }
+      };
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+    }
+
+    // 判斷座標是否落在某個分類箱內
+    function detectHoveredZone(clientX, clientY) {
+      const zones = [
+        { id: 'timeDropZone', cat: 'time' },
+        { id: 'distanceDropZone', cat: 'distance' }
+      ];
+      if (gameState.mode !== 'basic') {
+        zones.push({ id: 'speedDropZone', cat: 'speed' });
+      }
+
+      for (const z of zones) {
+        const rect = document.getElementById(z.id).getBoundingClientRect();
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          return z.cat;
+        }
+      }
+
+      return null;
+    }
+
+    // === 點擊分類箱直接作答 ===
+    function handleZoneClick(category) {
+      if (gameState.isProcessing) return;
+      const zoneMap = {
+        time: 'timeDropZone',
+        distance: 'distanceDropZone',
+        speed: 'speedDropZone'
+      };
+      const zoneEl = document.getElementById(zoneMap[category]);
+      const rect = zoneEl.getBoundingClientRect();
+      evaluateAnswer(category, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    // === 檢查答案並給予即時回饋 ===
+    function evaluateAnswer(selectedCategory, effectX, effectY) {
+      if (gameState.isProcessing) return;
+
+      const currentUnit = gameState.deck[gameState.currentIndex];
+      const card = document.getElementById('activeUnitCard');
+      const zoneMap = {
+        time: 'timeDropZone',
+        distance: 'distanceDropZone',
+        speed: 'speedDropZone'
+      };
+      const targetZone = document.getElementById(zoneMap[selectedCategory]);
+
+      if (selectedCategory === currentUnit.category) {
+        // === 答對了！ ===
+        gameState.isProcessing = true;
+        playCorrectSound();
+
+        // 計分與連勝
+        gameState.streak += 1;
+        gameState.solvedCount += 1;
+        if (gameState.streak > gameState.maxStreak) {
+          gameState.maxStreak = gameState.streak;
+        }
+        const bonus = gameState.streak >= 3 ? 20 : 10;
+        gameState.score += bonus;
+
+        if (!gameState.currentCardHadError) {
+          gameState.firstTryCorrectCount += 1;
+        }
+
+        // 視覺特效
+        spawnStars(effectX, effectY);
+        targetZone.classList.add('pulse-success');
+        setTimeout(() => targetZone.classList.remove('pulse-success'), 400);
+
+        const categoryLabels = {
+          time: '⏰ 時間單位',
+          distance: '📏 距離與長度單位',
+          speed: `🚀 速率單位（${currentUnit.symbol}）`
+        };
+        const categoryLabel = categoryLabels[currentUnit.category];
+        const streakMsg = gameState.streak >= 3 ? `（🔥 ${gameState.streak}連勝 +${bonus}分！）` : `（+${bonus}分）`;
+        setFeedback(`🎉 答對了！「${currentUnit.name}」是${categoryLabel}！${streakMsg}`, 'success');
+
+        // 卡片飛入目標箱動畫
+        if (card) {
+          const cardRect = card.getBoundingClientRect();
+          const zoneRect = targetZone.getBoundingClientRect();
+          const dx = (zoneRect.left + zoneRect.width / 2) - (cardRect.left + cardRect.width / 2);
+          const dy = (zoneRect.top + zoneRect.height / 2) - (cardRect.top + cardRect.height / 2);
+
+          card.style.transition = 'all 0.32s ease-in';
+          card.style.transform = `translate(${dx}px, ${dy}px) scale(0.25)`;
+          card.style.opacity = '0';
+        }
+
+        gameState.currentIndex += 1;
+        updateHUD();
+
+        setTimeout(() => {
+          gameState.isProcessing = false;
+          renderCurrentCard();
+        }, 420);
+
+      } else {
+        // === 答錯了，給予國小程度友善提示 ===
+        playWrongSound();
+        gameState.streak = 0;
+        gameState.currentCardHadError = true;
+
+        // 記錄錯題供結算複習（避免重複加入同一題）
+        if (!gameState.missedUnits.some(u => u.id === currentUnit.id)) {
+          gameState.missedUnits.push(currentUnit);
+        }
+
+        updateHUD();
+
+        if (card) {
+          card.classList.remove('shake-error');
+          void card.offsetWidth; // 觸發重繪以重新播放動畫
+          card.classList.add('shake-error');
+        }
+
+        let hintText = '';
+        if (currentUnit.category === 'time') {
+          hintText = `🤔 再想一想！「${currentUnit.name}」只用來計算時間長短喔，再試一次！`;
+        } else if (currentUnit.category === 'distance') {
+          hintText = `🤔 再想一想！「${currentUnit.name}」只用來測量長度或距離喔，再試一次！`;
+        } else {
+          hintText = `🤔 仔細看！「${currentUnit.name}」同時包含了「距離」和「時間」，這是【速率】喔！`;
+        }
+
+        setFeedback(hintText, 'error');
+      }
+    }
+
+    // === 星星粒子慶祝特效 ===
+    function spawnStars(x, y) {
+      const emojis = ['⭐', '✨', '🌟', '💫'];
+      for (let i = 0; i < 8; i++) {
+        const star = document.createElement('div');
+        star.className = 'star-particle';
+        star.textContent = emojis[i % emojis.length];
+        star.style.left = `${x}px`;
+        star.style.top = `${y}px`;
+
+        const angle = (Math.PI * 2 * i) / 8;
+        const dist = 55 + Math.random() * 45;
+        star.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        star.style.setProperty('--ty', `${Math.sin(angle) * dist - 20}px`);
+
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 750);
+      }
+    }
+
+    // === 遊戲結束結算畫面 ===
+    function endGame() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+
+      playVictorySound();
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('progressText').textContent = gameState.mode === 'timed_endless' ? '時間到！' : '全部完成！';
+
+      const elapsedSeconds = Math.max(1, Math.round((Date.now() - gameState.startTime) / 1000));
+      const isTimed = gameState.mode === 'timed_endless';
+
+      document.getElementById('finalScore').textContent = gameState.score;
+
+      const middleLabel = document.getElementById('finalMiddleLabel');
+      const rightLabel = document.getElementById('finalRightLabel');
+      const accuracyEl = document.getElementById('finalAccuracy');
+      const timeEl = document.getElementById('finalTime');
+
+      if (isTimed) {
+        middleLabel.textContent = '30秒答對題數';
+        accuracyEl.textContent = `${gameState.solvedCount} 題`;
+        rightLabel.textContent = '最高連勝';
+        timeEl.textContent = `${gameState.maxStreak} 連勝`;
+      } else {
+        const accuracy = Math.round((gameState.firstTryCorrectCount / gameState.totalQuestions) * 100);
+        middleLabel.textContent = '一次答對率';
+        accuracyEl.textContent = `${accuracy}%`;
+        rightLabel.textContent = '花費時間';
+        timeEl.textContent = `${elapsedSeconds}秒`;
+      }
+
+      // 稱號評語
+      const badgeEl = document.getElementById('resultBadge');
+      const titleEl = document.getElementById('resultTitle');
+      const subtitleEl = document.getElementById('resultSubtitle');
+
+      if (isTimed) {
+        if (gameState.solvedCount >= 15) {
+          badgeEl.textContent = '⚡';
+          titleEl.textContent = '閃電快手！單位超人！';
+          subtitleEl.textContent = `30秒內竟然答對了 ${gameState.solvedCount} 題，反應力太驚人了！`;
+        } else if (gameState.solvedCount >= 8) {
+          badgeEl.textContent = '🔥';
+          titleEl.textContent = '表現亮眼！分類速度很快喔！';
+          subtitleEl.textContent = `30秒內成功送回 ${gameState.solvedCount} 個單位，再挑戰一次破紀錄吧！`;
+        } else {
+          badgeEl.textContent = '⏱️';
+          titleEl.textContent = '時間到！挑戰完成！';
+          subtitleEl.textContent = `30秒內答對了 ${gameState.solvedCount} 題，多練習幾次會越來越快喔！`;
+        }
+      } else {
+        const accuracy = Math.round((gameState.firstTryCorrectCount / gameState.totalQuestions) * 100);
+        if (accuracy === 100) {
+          badgeEl.textContent = '👑';
+          titleEl.textContent = '太厲害了！滿分小博士！';
+          subtitleEl.textContent = '每一題都一次就答對，時間、距離與速率單位完全難不倒你！';
+        } else if (accuracy >= 70) {
+          badgeEl.textContent = '🌟';
+          titleEl.textContent = '表現很棒！單位分類高手！';
+          subtitleEl.textContent = '大部分的單位都分得很清楚，看看下面小筆記會更厲害喔！';
+        } else {
+          badgeEl.textContent = '💪';
+          titleEl.textContent = '完成挑戰！繼續加油！';
+          subtitleEl.textContent = '多練習幾次就能記熟了，一起來複習剛剛猶豫的單位吧！';
+        }
+      }
+
+      // 錯題複習區塊
+      const reviewContainer = document.getElementById('reviewContainer');
+      if (gameState.missedUnits.length === 0) {
+        reviewContainer.innerHTML = `
+          <div class="text-center py-3">
+            <div class="text-2xl mb-1">🎯</div>
+            <div class="font-black text-emerald-700">全對無失誤！</div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              你已經完全掌握<strong>時間單位</strong>、<strong>距離長度單位</strong>，以及<strong>速率的三種表示法</strong>（口語用法、比的用法、比值的用法）囉！
+            </p>
+          </div>
+        `;
+      } else {
+        let html = `<div class="font-black text-slate-700 text-sm sm:text-base mb-2.5 flex items-center gap-1.5">
+          <span>📖</span> <span>小博士複習筆記（剛剛答錯的單位）：</span>
+        </div><div class="space-y-2">`;
+
+        gameState.missedUnits.forEach(unit => {
+          let badgeClass = 'bg-sky-100 text-sky-800 border-sky-300';
+          let catText = '📏 距離/長度單位';
+
+          if (unit.category === 'time') {
+            badgeClass = 'bg-amber-100 text-amber-800 border-amber-300';
+            catText = '⏰ 時間單位';
+          } else if (unit.category === 'speed') {
+            badgeClass = 'bg-rose-100 text-rose-800 border-rose-300';
+            catText = `🚀 速率單位・${unit.symbol}`;
+          }
+
+          html += `
+            <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-black text-slate-800 text-base">${unit.emoji} ${unit.name}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">${catText}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600">${unit.explanation}</p>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+        reviewContainer.innerHTML = html;
+      }
+
+      document.getElementById('gamePlayArea').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
