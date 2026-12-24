@@ -1,1 +1,2285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>早餐店老闆換零錢大挑戰</title>
+    <style>
+        /* ==================== 基礎設定與特教友善配色 ==================== */
+        :root {
+            --c5-bg: #e0f2fe;
+            --c5-main: #0284c7;
+            --c5-dark: #0369a1;
+            --c10-bg: #fef3c7;
+            --c10-main: #d97706;
+            --c10-dark: #b45309;
+            --diff-bg: #f3e8ff;
+            --diff-main: #7e22ce;
+            --diff-dark: #6b21a8;
+            --ok-bg: #dcfce7;
+            --ok-main: #15803d;
+            --err-bg: #fee2e2;
+            --err-main: #dc2626;
+            --bg-cream: #fffbeb;
+            --text-dark: #1e293b;
+            --card-border: #cbd5e1;
+        }
 
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 0 60px 0;
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#fde68a 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* ==================== 頂部標題與導覽列 ==================== */
+        header {
+            background: #fbbf24;
+            border-bottom: 4px solid var(--c10-dark);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: #fff;
+            border: 3px solid var(--c10-dark);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: #451a03;
+            font-weight: 900;
+        }
+
+        .brand p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #78350f;
+            font-weight: 700;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .star-badge {
+            background: #fff;
+            border: 2px solid var(--c10-main);
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--c10-dark);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sound-btn {
+            background: #fef9c3;
+            border: 2px solid var(--c10-dark);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #451a03;
+            cursor: pointer;
+        }
+
+        .sound-btn:hover {
+            background: #fff;
+        }
+
+        nav {
+            background: #fff7ed;
+            border-top: 2px solid #fdba74;
+            padding: 8px 10px;
+            overflow-x: auto;
+        }
+
+        .nav-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            min-width: max-content;
+        }
+
+        .nav-btn {
+            padding: 9px 14px;
+            border-radius: 14px;
+            border: 2px solid #fdba74;
+            background: #fff;
+            color: #475569;
+            font-size: 0.95rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn.active {
+            background: #fbbf24;
+            border-color: var(--c10-dark);
+            color: #451a03;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 0 var(--c10-dark);
+        }
+
+        .nav-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================== 主容器與卡片 ==================== */
+        main {
+            max-width: 1000px;
+            margin: 18px auto 0 auto;
+            padding: 0 12px;
+        }
+
+        .level-section {
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .level-section.active {
+            display: flex;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            border: 4px solid #cbd5e1;
+            padding: 18px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-blue { border-color: var(--c5-main); }
+        .card-orange { border-color: var(--c10-main); }
+        .card-purple { border-color: var(--diff-main); }
+        .card-green { border-color: var(--ok-main); }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .tag-blue { background: var(--c5-bg); color: var(--c5-dark); border: 2px solid var(--c5-main); }
+        .tag-orange { background: var(--c10-bg); color: var(--c10-dark); border: 2px solid var(--c10-main); }
+        .tag-purple { background: var(--diff-bg); color: var(--diff-dark); border: 2px solid var(--diff-main); }
+        .tag-green { background: var(--ok-bg); color: var(--ok-main); border: 2px solid var(--ok-main); }
+
+        h2.card-title {
+            margin: 0 0 10px 0;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        /* ==================== 立體按鈕 ==================== */
+        .btn-3d {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 transparent !important;
+        }
+
+        .btn-3d:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-blue { background: var(--c5-main); color: #fff; border-color: var(--c5-dark); box-shadow: 0 4px 0 var(--c5-dark); }
+        .btn-orange { background: var(--c10-main); color: #fff; border-color: var(--c10-dark); box-shadow: 0 4px 0 var(--c10-dark); }
+        .btn-purple { background: var(--diff-main); color: #fff; border-color: var(--diff-dark); box-shadow: 0 4px 0 var(--diff-dark); }
+        .btn-green { background: var(--ok-main); color: #fff; border-color: #14532d; box-shadow: 0 4px 0 #14532d; }
+        .btn-amber { background: #fbbf24; color: #451a03; border-color: var(--c10-dark); box-shadow: 0 4px 0 var(--c10-dark); }
+        .btn-white { background: #fff; color: #334155; border-color: #94a3b8; box-shadow: 0 4px 0 #94a3b8; }
+
+        /* ==================== 關卡 5：自訂情境百寶箱專屬樣式 ==================== */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin: 12px 0 16px 0;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .form-card {
+            background: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 12px;
+        }
+        .form-card label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #334155;
+            margin: 6px 0 4px 0;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #fff;
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #db2777;
+        }
+        .s5-card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 12px 4px;
+        }
+        .s5-item-card {
+            width: 96px;
+            min-height: 112px;
+            border-radius: 20px;
+            border: 4px solid #0284c7;
+            background: #e0f2fe;
+            color: #0f172a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 8px 4px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+        .s5-item-card:active {
+            transform: scale(0.95);
+        }
+        .s5-item-emoji {
+            font-size: 2.2rem;
+            line-height: 1.1;
+        }
+        .s5-item-name {
+            font-size: 0.9rem;
+            font-weight: 900;
+            text-align: center;
+            word-break: break-word;
+        }
+        .s5-item-val {
+            font-size: 0.85rem;
+            font-weight: 800;
+            opacity: 0.9;
+        }
+        .s5-diff-box {
+            background: #fef9c3;
+            border: 3px solid #ca8a04;
+            color: #713f12;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .s5-diff-box.ok {
+            background: var(--ok-bg);
+            border-color: var(--ok-main);
+            color: var(--ok-main);
+        }
+        @media (max-width: 700px) {
+            .s5-item-card {
+                width: 78px;
+                min-height: 94px;
+            }
+            .s5-item-emoji {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* ==================== 硬幣元件 ==================== */
+        .coin-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 12px 4px;
+        }
+
+        .coin {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            font-size: 1.7rem;
+            font-weight: 900;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+
+        .coin small {
+            font-size: 0.7rem;
+            line-height: 1;
+        }
+
+        .coin-sm {
+            width: 36px;
+            height: 36px;
+            font-size: 0.95rem;
+            cursor: default;
+            border-width: 2px !important;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .coin-5 {
+            background: radial-gradient(circle at 30% 30%, #f0f9ff, var(--c5-bg) 45%, #7dd3fc 100%);
+            border: 4px solid var(--c5-main);
+            color: var(--c5-dark);
+            box-shadow: 0 5px 0 var(--c5-dark);
+        }
+
+        .coin-10 {
+            background: radial-gradient(circle at 30% 30%, #fffbeb, var(--c10-bg) 45%, #fcd34d 100%);
+            border: 4px solid var(--c10-main);
+            color: var(--c10-dark);
+            box-shadow: 0 5px 0 var(--c10-dark);
+        }
+
+        .coin-pop {
+            animation: popFlip 0.38s ease;
+        }
+
+        @keyframes popFlip {
+            0% { transform: scale(1) rotateY(0deg); }
+            50% { transform: scale(1.18) rotateY(90deg); }
+            100% { transform: scale(1) rotateY(0deg); }
+        }
+
+        /* ==================== 統計方塊 ==================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .stat-box {
+            border-radius: 16px;
+            padding: 10px;
+            text-align: center;
+            border: 3px solid;
+        }
+
+        .stat-5 { background: var(--c5-bg); border-color: var(--c5-main); color: var(--c5-dark); }
+        .stat-10 { background: var(--c10-bg); border-color: var(--c10-main); color: var(--c10-dark); }
+        .stat-tot { background: var(--ok-bg); border-color: var(--ok-main); color: var(--ok-main); }
+
+        .stat-label { font-size: 0.9rem; font-weight: 800; }
+        .stat-val { font-size: 1.9rem; font-weight: 900; line-height: 1.2; }
+
+        .hint-bar {
+            background: #f8fafc;
+            border: 3px solid var(--diff-main);
+            color: var(--diff-dark);
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        /* ==================== 關卡 1 交換紀錄表 ==================== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        table.record-table {
+            width: 100%;
+            min-width: 540px;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 900;
+        }
+
+        table.record-table th,
+        table.record-table td {
+            border: 2px solid #94a3b8;
+            padding: 10px 6px;
+            transition: all 0.2s;
+        }
+
+        table.record-table th.row-head-5 { background: var(--c5-bg); color: var(--c5-dark); width: 110px; }
+        table.record-table th.row-head-10 { background: var(--c10-bg); color: var(--c10-dark); }
+        table.record-table th.row-head-tot { background: var(--ok-bg); color: var(--ok-main); }
+
+        table.record-table td.done {
+            background: var(--ok-bg);
+            color: var(--ok-main);
+        }
+
+        table.record-table td.active-col,
+        table.record-table th.active-col {
+            background: #fef08a !important;
+            border-color: #ca8a04 !important;
+            box-shadow: inset 0 0 0 3px #facc15;
+            color: #713f12 !important;
+        }
+
+        /* ==================== 關卡 2 藍/紅/紫 三色歸納卡 ==================== */
+        .example-block {
+            background: #f8fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .example-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+
+        .times-num {
+            color: #dc2626;
+            font-size: 1.5rem;
+            padding: 0 4px;
+        }
+
+        .three-boxes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 700px) {
+            .three-boxes {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .stat-val {
+                font-size: 1.45rem;
+            }
+            .coin {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+        }
+
+        .ind-box {
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            border: 3px solid;
+        }
+
+        .ind-blue { background: var(--c5-bg); border-color: var(--c5-main); color: var(--c5-dark); }
+        .ind-red { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+        .ind-purple { background: var(--diff-bg); border-color: var(--diff-main); color: var(--diff-dark); }
+
+        .ind-box .big { font-size: 1.2rem; font-weight: 900; }
+        .ind-box .sub { font-size: 0.9rem; font-weight: 700; margin-top: 3px; }
+
+        .detail-drawer {
+            display: none;
+            margin-top: 10px;
+            background: #fff;
+            border: 2px dashed var(--diff-main);
+            border-radius: 14px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .detail-drawer.open {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* 公式拼圖區 */
+        .formula-target {
+            background: #fef08a;
+            border: 4px solid #ca8a04;
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #1e293b;
+            margin: 12px 0;
+        }
+
+        .formula-slot {
+            min-width: 120px;
+            padding: 8px 14px;
+            background: #fff;
+            border: 3px dashed #ca8a04;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--diff-main);
+        }
+
+        .formula-slot.filled {
+            border-style: solid;
+            border-color: var(--ok-main);
+            color: var(--ok-main);
+        }
+
+        .slider-box {
+            background: var(--ok-bg);
+            border: 3px solid var(--ok-main);
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .slider-box input[type="range"] {
+            width: 100%;
+            height: 12px;
+            accent-color: #dc2626;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+
+        /* ==================== 輸入框與訊息 ==================== */
+        input.num-input {
+            width: 78px;
+            padding: 6px 8px;
+            border: 3px solid #94a3b8;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            text-align: center;
+            color: #0f172a;
+        }
+
+        input.num-input:focus {
+            outline: none;
+            border-color: var(--diff-main);
+        }
+
+        .msg-box {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .msg-ok { color: var(--ok-main); }
+        .msg-err { color: var(--err-main); }
+
+        .step-row {
+            background: #fff;
+            border: 3px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        /* ==================== 浮動提示 Toast ==================== */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 26px;
+            border-radius: 20px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #fff;
+            background: var(--ok-main);
+            border: 3px solid #14532d;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            z-index: 999;
+            display: none;
+            text-align: center;
+        }
+
+        #toast.warn { background: #d97706; border-color: #78350f; }
+        #toast.err { background: #dc2626; border-color: #7f1d1d; }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 頂部標題與導覽 ==================== -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">🍳</div>
+                <div>
+                    <h1>早餐店老闆換零錢大挑戰</h1>
+                    <p>動手換一換・看懂 (10 - 5) × 交換次數 的秘密！</p>
+                </div>
+            </div>
+            <div class="header-tools">
+                <div class="star-badge" title="累積星星數">
+                    <span>⭐</span>
+                    <span id="starCount">0</span>
+                </div>
+                <button id="soundToggle" class="sound-btn" type="button" onclick="toggleSound()">
+                    <span id="soundIcon">🔊</span> <span id="soundLabel">音效開</span>
+                </button>
+            </div>
+        </div>
+        <nav>
+            <div class="nav-inner">
+                <button id="nav-1" class="nav-btn active" type="button" onclick="switchLevel(1)">
+                    <span class="nav-num" style="background:#0284c7;">1</span> 動手換換看
+                </button>
+                <button id="nav-2" class="nav-btn" type="button" onclick="switchLevel(2)">
+                    <span class="nav-num" style="background:#d97706;">2</span> 規律歸納：(10-5)×次數
+                </button>
+                <button id="nav-3" class="nav-btn" type="button" onclick="switchLevel(3)">
+                    <span class="nav-num" style="background:#15803d;">3</span> 實戰任務（假設法）
+                </button>
+                <button id="nav-4" class="nav-btn" type="button" onclick="switchLevel(4)">
+                    <span class="nav-num" style="background:#7e22ce;">4</span> 自由沙盒
+                </button>
+                <button id="nav-5" class="nav-btn" type="button" onclick="switchLevel(5)">
+                    <span class="nav-num" style="background:#db2777;">5</span> 自訂情境百寶箱
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ==================== 關卡 1：動手換換看 ==================== -->
+        <section id="level-1" class="level-section active">
+            <div class="card card-blue">
+                <span class="tag tag-blue">關卡 1・實務操作</span>
+                <h2 class="card-title">把 6 個硬幣排排站，點點看翻轉換零錢！</h2>
+                <div id="l1-hint" class="hint-bar">
+                    提示：點選任何一個硬幣翻面，觀察「⑤少 1 個 → ⑩多 1 個」的變化！
+                </div>
+
+                <div id="l1-coins" class="coin-row"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-box stat-5">
+                        <div class="stat-label">⑤ 元個數</div>
+                        <div id="l1-c5" class="stat-val">6</div>
+                    </div>
+                    <div class="stat-box stat-10">
+                        <div class="stat-label">⑩ 元個數</div>
+                        <div id="l1-c10" class="stat-val">0</div>
+                    </div>
+                    <div class="stat-box stat-tot">
+                        <div class="stat-label">總金額</div>
+                        <div class="stat-val"><span id="l1-tot">30</span> 元</div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button id="l1-btn-add" class="btn-3d btn-orange" type="button" onclick="l1Exchange(1)">
+                        把 1 個 ⑤ 換成 ⑩（+5 元）
+                    </button>
+                    <button id="l1-btn-sub" class="btn-3d btn-blue" type="button" onclick="l1Exchange(-1)">
+                        換回來 1 個（-5 元）
+                    </button>
+                    <button class="btn-3d btn-white" type="button" onclick="l1Reset()">
+                        全部重設為 ⑤
+                    </button>
+                </div>
+            </div>
+
+            <div class="card card-green">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                    <h2 class="card-title" style="margin:0;">📊 交換紀錄表（共 7 種組合）</h2>
+                    <span id="l1-progress" class="tag tag-green" style="margin:0;">已收集：1 / 7</span>
+                </div>
+                <p style="margin:6px 0 0 0; font-weight:700; color:#475569;">
+                    點擊下方表格欄位，也可以直接跳到該組合喔！
+                </p>
+
+                <div class="table-wrap">
+                    <table class="record-table">
+                        <thead>
+                            <tr>
+                                <th class="row-head-5">⑤ 個數</th>
+                                <th id="tbl-h-0" onclick="l1Set10(0)" style="cursor:pointer;">6</th>
+                                <th id="tbl-h-1" onclick="l1Set10(1)" style="cursor:pointer;">5</th>
+                                <th id="tbl-h-2" onclick="l1Set10(2)" style="cursor:pointer;">4</th>
+                                <th id="tbl-h-3" onclick="l1Set10(3)" style="cursor:pointer;">3</th>
+                                <th id="tbl-h-4" onclick="l1Set10(4)" style="cursor:pointer;">2</th>
+                                <th id="tbl-h-5" onclick="l1Set10(5)" style="cursor:pointer;">1</th>
+                                <th id="tbl-h-6" onclick="l1Set10(6)" style="cursor:pointer;">0</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th class="row-head-10">⑩ 個數</th>
+                                <td id="tbl-10-0" onclick="l1Set10(0)" style="cursor:pointer;">0</td>
+                                <td id="tbl-10-1" onclick="l1Set10(1)" style="cursor:pointer;">?</td>
+                                <td id="tbl-10-2" onclick="l1Set10(2)" style="cursor:pointer;">?</td>
+                                <td id="tbl-10-3" onclick="l1Set10(3)" style="cursor:pointer;">?</td>
+                                <td id="tbl-10-4" onclick="l1Set10(4)" style="cursor:pointer;">?</td>
+                                <td id="tbl-10-5" onclick="l1Set10(5)" style="cursor:pointer;">?</td>
+                                <td id="tbl-10-6" onclick="l1Set10(6)" style="cursor:pointer;">?</td>
+                            </tr>
+                            <tr>
+                                <th class="row-head-tot">總金額</th>
+                                <td id="tbl-tot-0" onclick="l1Set10(0)" style="cursor:pointer;">30</td>
+                                <td id="tbl-tot-1" onclick="l1Set10(1)" style="cursor:pointer;">?</td>
+                                <td id="tbl-tot-2" onclick="l1Set10(2)" style="cursor:pointer;">?</td>
+                                <td id="tbl-tot-3" onclick="l1Set10(3)" style="cursor:pointer;">?</td>
+                                <td id="tbl-tot-4" onclick="l1Set10(4)" style="cursor:pointer;">?</td>
+                                <td id="tbl-tot-5" onclick="l1Set10(5)" style="cursor:pointer;">?</td>
+                                <td id="tbl-tot-6" onclick="l1Set10(6)" style="cursor:pointer;">?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top:16px; background:#fffbeb; border:3px solid #fbbf24; border-radius:16px; padding:14px;">
+                    <div style="font-weight:900; font-size:1.15rem; margin-bottom:8px;">
+                        💡 動腦小填空：
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-weight:800; font-size:1.1rem;">
+                        <span>⑤ 個數 ＋ ⑩ 個數 ＝</span>
+                        <input id="l1-ans-1" class="num-input" type="number" inputmode="numeric" placeholder="?">
+                        <span>個；每換 1 次，總金額多</span>
+                        <input id="l1-ans-2" class="num-input" type="number" inputmode="numeric" placeholder="?">
+                        <span>元</span>
+                        <button class="btn-3d btn-green" type="button" onclick="checkL1Quiz()">檢查答案</button>
+                    </div>
+                    <div id="l1-quiz-msg" class="msg-box"></div>
+                </div>
+
+                <div style="text-align:right; margin-top:14px;">
+                    <button class="btn-3d btn-amber" type="button" onclick="switchLevel(2)">
+                        前往關卡 2：規律歸納 ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 關卡 2：規律歸納：(10 - 5) × 次數 ==================== -->
+        <section id="level-2" class="level-section">
+            <div class="card card-orange">
+                <span class="tag tag-orange">關卡 2・規律歸納：(10 - 5) × 次數</span>
+                <h2 class="card-title">為什麼每換 1 次，錢會多 5 元？</h2>
+                <div style="background:#fffbeb; border:3px solid #fbbf24; border-radius:18px; padding:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div class="coin coin-10" style="cursor:default;">10</div>
+                        <strong style="font-size:1.15rem; color:var(--c10-dark);">1 個 10 元</strong>
+                    </div>
+                    <div style="font-size:2rem; font-weight:900;">＝</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div class="coin coin-5" style="cursor:default;">5</div>
+                        <div class="coin coin-5" style="cursor:default;">5</div>
+                        <strong style="font-size:1.15rem; color:var(--c5-dark);">2 個 5 元</strong>
+                    </div>
+                    <div style="background:#fff; border:3px solid var(--ok-main); border-radius:14px; padding:8px 14px; font-weight:900; color:var(--ok-main); text-align:center;">
+                        每換 1 次：10 - 5 = <strong>多 5 元</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 蓝/红/紫三色並排歸納卡片（1次、2次、3次、6次） -->
+            <div class="card card-purple">
+                <h2 class="card-title">🔎 觀察四組例子（藍 / 紅 / 紫三色歸納）</h2>
+                <p style="margin:0 0 12px 0; font-weight:700; color:#475569;">
+                    注意看紅色的「交換次數」，點「看硬幣對比」可以展開圖示！
+                </p>
+
+                <!-- 例子 1 -->
+                <div class="example-block">
+                    <div class="example-header">
+                        <span>例子 1：交換 <span class="times-num">1</span> 次</span>
+                        <button class="btn-3d btn-white" style="padding:6px 12px; font-size:0.9rem;" type="button" onclick="toggleL2Detail(1)">👁️ 看硬幣對比</button>
+                    </div>
+                    <div class="three-boxes">
+                        <div class="ind-box ind-blue">
+                            <div class="big">⑤ 少 <span class="times-num">1</span> 個</div>
+                            <div class="sub">少 5 × 1 = 5 元</div>
+                        </div>
+                        <div class="ind-box ind-red">
+                            <div class="big">⑩ 多 <span class="times-num">1</span> 個</div>
+                            <div class="sub">多 10 元（相當於多 2 個 ⑤）</div>
+                        </div>
+                        <div class="ind-box ind-purple">
+                            <div class="big">多 5 × <span class="times-num">1</span> = 5 元</div>
+                            <div class="sub">＝ (10 - 5) × <span class="times-num">1</span> 元</div>
+                        </div>
+                    </div>
+                    <div id="l2-detail-1" class="detail-drawer"></div>
+                </div>
+
+                <!-- 例子 2 -->
+                <div class="example-block">
+                    <div class="example-header">
+                        <span>例子 2：交換 <span class="times-num">2</span> 次</span>
+                        <button class="btn-3d btn-white" style="padding:6px 12px; font-size:0.9rem;" type="button" onclick="toggleL2Detail(2)">👁️ 看硬幣對比</button>
+                    </div>
+                    <div class="three-boxes">
+                        <div class="ind-box ind-blue">
+                            <div class="big">⑤ 少 <span class="times-num">2</span> 個</div>
+                            <div class="sub">少 5 × 2 = 10 元</div>
+                        </div>
+                        <div class="ind-box ind-red">
+                            <div class="big">⑩ 多 <span class="times-num">2</span> 個</div>
+                            <div class="sub">多 20 元（相當於多 4 個 ⑤）</div>
+                        </div>
+                        <div class="ind-box ind-purple">
+                            <div class="big">多 5 × <span class="times-num">2</span> = 10 元</div>
+                            <div class="sub">＝ (10 - 5) × <span class="times-num">2</span> 元</div>
+                        </div>
+                    </div>
+                    <div id="l2-detail-2" class="detail-drawer"></div>
+                </div>
+
+                <!-- 例子 3 -->
+                <div class="example-block">
+                    <div class="example-header">
+                        <span>例子 3：交換 <span class="times-num">3</span> 次</span>
+                        <button class="btn-3d btn-white" style="padding:6px 12px; font-size:0.9rem;" type="button" onclick="toggleL2Detail(3)">👁️ 看硬幣對比</button>
+                    </div>
+                    <div class="three-boxes">
+                        <div class="ind-box ind-blue">
+                            <div class="big">⑤ 少 <span class="times-num">3</span> 個</div>
+                            <div class="sub">少 5 × 3 = 15 元</div>
+                        </div>
+                        <div class="ind-box ind-red">
+                            <div class="big">⑩ 多 <span class="times-num">3</span> 個</div>
+                            <div class="sub">多 30 元（相當於多 6 個 ⑤）</div>
+                        </div>
+                        <div class="ind-box ind-purple">
+                            <div class="big">多 5 × <span class="times-num">3</span> = 15 元</div>
+                            <div class="sub">＝ (10 - 5) × <span class="times-num">3</span> 元</div>
+                        </div>
+                    </div>
+                    <div id="l2-detail-3" class="detail-drawer"></div>
+                </div>
+
+                <!-- 例子 4：延伸挑戰 6 次 -->
+                <div class="example-block" style="background:#fffbeb; border-color:#fbbf24;">
+                    <div class="example-header">
+                        <span>🌟 延伸挑戰：交換 <span class="times-num">6</span> 次（你來算算看！）</span>
+                        <button class="btn-3d btn-white" style="padding:6px 12px; font-size:0.9rem;" type="button" onclick="toggleL2Detail(6)">👁️ 看硬幣對比</button>
+                    </div>
+                    <div class="three-boxes">
+                        <div class="ind-box ind-blue">
+                            <div class="big">⑤ 少 <span class="times-num">6</span> 個</div>
+                            <div class="sub">少 5 × 6 = 30 元</div>
+                        </div>
+                        <div class="ind-box ind-red">
+                            <div class="big">⑩ 多 <span class="times-num">6</span> 個</div>
+                            <div class="sub">多 60 元（相當於多 12 個 ⑤）</div>
+                        </div>
+                        <div class="ind-box ind-purple">
+                            <div class="big" style="font-size:1.05rem;">(10 - 5) × <input id="l2-ex6-k" class="num-input" style="width:54px; padding:2px;" type="number" inputmode="numeric" placeholder="?"></div>
+                            <div class="sub" style="margin-top:6px;">
+                                ＝ <input id="l2-ex6-ans" class="num-input" style="width:68px; padding:2px;" type="number" inputmode="numeric" placeholder="?"> 元
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                        <button class="btn-3d btn-amber" type="button" onclick="checkL2Ex6()">檢查延伸挑戰</button>
+                        <button class="btn-3d btn-white" style="font-size:0.95rem; padding:8px 14px;" type="button" onclick="quickFillEx6(6, 30)">點我代入 (10-5)×6=30</button>
+                    </div>
+                    <div id="l2-ex6-msg" class="msg-box"></div>
+                    <div id="l2-detail-6" class="detail-drawer"></div>
+                </div>
+            </div>
+
+            <!-- 規律小偵探：積木拼圖區 -->
+            <div class="card card-green">
+                <h2 class="card-title">🕵️ 規律小偵探：拼出通用公式！</h2>
+                <p style="margin:0 0 8px 0; font-weight:800;">
+                    請依序點選下面的積木，拼出黃底公式（點一下已填入的格子可以清除）：
+                </p>
+
+                <div class="formula-target">
+                    <span>多出來的總金額 ＝</span>
+                    <span id="f-slot-0" class="formula-slot" onclick="clearFormulaSlot(0)">？</span>
+                    <span>×</span>
+                    <span id="f-slot-1" class="formula-slot" onclick="clearFormulaSlot(1)">？</span>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-3d btn-purple" type="button" onclick="pickFormulaBlock('( 10 － 5 )')">( 10 － 5 )</button>
+                    <button class="btn-3d btn-orange" type="button" onclick="pickFormulaBlock('交換次數')">交換次數</button>
+                    <button class="btn-3d btn-white" type="button" onclick="pickFormulaBlock('( 10 ＋ 5 )')">( 10 ＋ 5 )</button>
+                    <button class="btn-3d btn-white" type="button" onclick="pickFormulaBlock('硬幣總數')">硬幣總數</button>
+                </div>
+                <div id="l2-formula-msg" class="msg-box" style="text-align:center;"></div>
+
+                <!-- 0～6 次即時公式拉桿 -->
+                <div class="slider-box" style="margin-top:20px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                        <label for="l2-slider" style="font-size:1.2rem; font-weight:900; color:var(--ok-main);">
+                            🎚️ 0～6 次即時公式拉桿：<span id="l2-slider-k" class="times-num">3</span> 次
+                        </label>
+                        <span style="font-size:0.9rem; font-weight:800; color:#166534;">（共 6 個硬幣，起始全部 ⑤ 元＝30 元）</span>
+                    </div>
+                    <input id="l2-slider" type="range" min="0" max="6" value="3" oninput="updateL2Slider()">
+
+                    <div id="l2-slider-coins" class="coin-row" style="padding:6px 0;"></div>
+
+                    <div id="l2-slider-formula" style="background:#fff; border:3px solid var(--ok-main); border-radius:14px; padding:12px; text-align:center; font-size:1.25rem; font-weight:900; margin-top:8px;">
+                        (10 - 5) × <span style="color:#dc2626;">3</span> ＝ 5 × <span style="color:#dc2626;">3</span> ＝ <span style="color:var(--ok-main);">多 15 元</span>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box stat-5">
+                            <div class="stat-label">⑤ 個數</div>
+                            <div id="l2-s-c5" class="stat-val">3</div>
+                        </div>
+                        <div class="stat-box stat-10">
+                            <div class="stat-label">⑩ 個數</div>
+                            <div id="l2-s-c10" class="stat-val">3</div>
+                        </div>
+                        <div class="stat-box stat-tot">
+                            <div class="stat-label">總金額</div>
+                            <div class="stat-val"><span id="l2-s-tot">45</span> 元</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align:right; margin-top:16px;">
+                    <button class="btn-3d btn-amber" type="button" onclick="switchLevel(3)">
+                        學會公式了！前往關卡 3 ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 關卡 3：實戰任務（假設法） ==================== -->
+        <section id="level-3" class="level-section">
+            <div class="card card-green">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                    <span class="tag tag-green" style="margin:0;">關卡 3・實戰任務（假設法）</span>
+                    <button class="btn-3d btn-amber" style="padding:8px 14px; font-size:0.95rem;" type="button" onclick="newL3Question()">
+                        🎲 換一題隨機練習
+                    </button>
+                </div>
+
+                <div style="background:#fffbeb; border:3px solid #fbbf24; border-radius:20px; padding:16px; text-align:center; margin:14px 0;">
+                    <div style="font-size:1.35rem; font-weight:900; color:#1e293b;">
+                        老闆需要 <span style="color:var(--c5-dark);">⑤ 元</span> 和 <span style="color:var(--c10-dark);">⑩ 元</span> 硬幣共
+                        <span id="l3-q-total" style="color:#dc2626; font-size:1.7rem; text-decoration:underline;">6</span> 個，
+                        總共 <span id="l3-q-target" style="color:var(--ok-main); font-size:1.7rem; text-decoration:underline;">40</span> 元！
+                    </div>
+                    <div style="font-size:1.1rem; font-weight:800; color:#475569; margin-top:4px;">
+                        請問需要幾個 ⑤ 元、幾個 ⑩ 元？
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-bottom:14px;">
+                    <button id="l3-mode-hands" class="btn-3d btn-orange" type="button" onclick="setL3Mode('hands')">🤲 模式 A：操作闖關</button>
+                    <button id="l3-mode-steps" class="btn-3d btn-white" type="button" onclick="setL3Mode('steps')">📝 模式 B：三步驟算式引導</button>
+                </div>
+
+                <!-- 模式 A：操作闖關 -->
+                <div id="l3-panel-hands" style="background:#f8fafc; border:3px solid #cbd5e1; border-radius:20px; padding:14px;">
+                    <div id="l3-hands-hint" class="hint-bar">目前都是 5 元，試著換換看！</div>
+                    <div id="l3-coins" class="coin-row"></div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box stat-5">
+                            <div class="stat-label">⑤ 元</div>
+                            <div id="l3-c5" class="stat-val">6</div>
+                        </div>
+                        <div class="stat-box stat-10">
+                            <div class="stat-label">⑩ 元</div>
+                            <div id="l3-c10" class="stat-val">0</div>
+                        </div>
+                        <div class="stat-box stat-tot">
+                            <div class="stat-label">目前金額</div>
+                            <div class="stat-val"><span id="l3-cur-money">30</span> 元</div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="l3-btn-add" class="btn-3d btn-orange" type="button" onclick="l3Exchange(1)">
+                            把 1 個 ⑤ 換成 ⑩（+5 元）
+                        </button>
+                        <button id="l3-btn-sub" class="btn-3d btn-blue" type="button" onclick="l3Exchange(-1)">
+                            換回來（-5 元）
+                        </button>
+                    </div>
+
+                    <div id="l3-hands-success" style="display:none; margin-top:14px; background:var(--ok-bg); border:3px solid var(--ok-main); border-radius:16px; padding:14px; text-align:center;">
+                        <div style="font-size:1.4rem; font-weight:900; color:var(--ok-main);">🎉 答對囉！太厲害了！</div>
+                        <div id="l3-hands-summary" style="font-weight:800; color:#166534; margin-top:4px;"></div>
+                    </div>
+                </div>
+
+                <!-- 模式 B：三步驟算式引導 -->
+                <div id="l3-panel-steps" style="display:none; background:var(--diff-bg); border:3px solid var(--diff-main); border-radius:20px; padding:14px;">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="step-row" style="border-color:var(--c5-main);">
+                            <span class="tag tag-blue" style="margin:0;">步驟 1</span>
+                            <span>假設全部都是 ⑤：5 × <span id="l3-s1-n">6</span> ＝</span>
+                            <input id="l3-in-s1" class="num-input" type="number" inputmode="numeric" placeholder="?">
+                            <span>元</span>
+                        </div>
+                        <div class="step-row" style="border-color:var(--ok-main);">
+                            <span class="tag tag-green" style="margin:0;">步驟 2</span>
+                            <span>實際金額差：<span id="l3-s2-target">40</span> － <span id="l3-s2-all5">30</span> ＝</span>
+                            <input id="l3-in-s2" class="num-input" type="number" inputmode="numeric" placeholder="?">
+                            <span>元</span>
+                        </div>
+                        <div class="step-row" style="border-color:var(--c10-main); flex-direction:column; align-items:flex-start;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                                <span class="tag tag-orange" style="margin:0;">步驟 3</span>
+                                <span>算出換幾次（幾個 ⑩）：<span id="l3-s3-diff">金額差</span> ÷ <strong style="color:var(--diff-main);">(10 - 5)</strong> ＝</span>
+                                <input id="l3-in-s3" class="num-input" type="number" inputmode="numeric" placeholder="?">
+                                <span>次（個 ⑩）</span>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
+                                <span>所以 ⑤ 有：<span id="l3-s3-total">6</span> － <span id="l3-s3-10show">?</span> ＝</span>
+                                <input id="l3-in-s4" class="num-input" type="number" inputmode="numeric" placeholder="?">
+                                <span>個 ⑤</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn-3d btn-green" type="button" onclick="checkL3Steps()">檢查三步驟答案</button>
+                        <button class="btn-3d btn-white" type="button" onclick="showL3Hint()">💡 給我一點提示</button>
+                    </div>
+                    <div id="l3-steps-msg" class="msg-box" style="text-align:center;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 關卡 4：自由沙盒 ==================== -->
+        <section id="level-4" class="level-section">
+            <div class="card card-purple">
+                <span class="tag tag-purple">關卡 4・老師演示與自由探索</span>
+                <h2 class="card-title">🛠️ 自由沙盒：自訂硬幣總數與目標金額</h2>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px;">
+                    <div style="background:#f8fafc; border:3px solid #cbd5e1; border-radius:16px; padding:12px;">
+                        <label for="sb-total-range" style="font-weight:900; font-size:1.1rem;">
+                            硬幣總數：<span id="sb-total-label" style="color:var(--diff-main); font-size:1.35rem;">6</span> 個（3～10 個）
+                        </label>
+                        <input id="sb-total-range" type="range" min="3" max="10" value="6" oninput="updateSandboxConfig()" style="width:100%; margin-top:8px; accent-color:var(--diff-main); cursor:pointer;">
+                    </div>
+                    <div style="background:#f8fafc; border:3px solid #cbd5e1; border-radius:16px; padding:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                        <label for="sb-target-input" style="font-weight:900; font-size:1.05rem;">目標金額：</label>
+                        <input id="sb-target-input" class="num-input" type="number" inputmode="numeric" value="45" oninput="renderSandbox()">
+                        <span style="font-weight:900;">元</span>
+                        <button class="btn-3d btn-purple" style="padding:8px 14px; font-size:0.95rem;" type="button" onclick="sbAutoSolve()">✨ 一鍵解答</button>
+                    </div>
+                </div>
+
+                <div id="sb-status" class="hint-bar">點硬幣可以直接翻面換零錢喔！</div>
+                <div id="sb-coins" class="coin-row"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-box stat-5">
+                        <div class="stat-label">⑤ 元個數</div>
+                        <div id="sb-c5" class="stat-val">6</div>
+                    </div>
+                    <div class="stat-box stat-10">
+                        <div class="stat-label">⑩ 元個數</div>
+                        <div id="sb-c10" class="stat-val">0</div>
+                    </div>
+                    <div class="stat-box stat-tot">
+                        <div class="stat-label">目前金額</div>
+                        <div class="stat-val"><span id="sb-cur-money">30</span> 元</div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-3d btn-orange" type="button" onclick="sbExchange(1)">＋1 個 ⑩（+5元）</button>
+                    <button class="btn-3d btn-blue" type="button" onclick="sbExchange(-1)">－1 個 ⑩（-5元）</button>
+                    <button class="btn-3d btn-white" type="button" onclick="sbReset()">全部重設為 ⑤</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 關卡 5：自訂情境百寶箱 ==================== -->
+        <section id="level-5" class="level-section">
+            <!-- 設定區 -->
+            <div id="s5-setup-card" class="card" style="border-color:#db2777;">
+                <span class="tag" style="background:#fce7f3; color:#9d174d; border:2px solid #db2777;">關卡 5・自訂情境百寶箱</span>
+                <h2 class="card-title">🎭 選擇預設情境，或自己設計題目！</h2>
+                <p style="margin:0; font-weight:700; color:#475569;">點選下方模板一鍵套用，也可以自由修改名稱、圖示、顏色與數字：</p>
+
+                <div class="preset-grid">
+                    <button class="btn-3d btn-amber" type="button" onclick="applyS5Preset('chicken')">🐔 雞兔同籠</button>
+                    <button class="btn-3d btn-blue" type="button" onclick="applyS5Preset('vehicle')">🚗 汽機車停車場</button>
+                    <button class="btn-3d btn-orange" type="button" onclick="applyS5Preset('coin')">🪙 換零錢（早餐店）</button>
+                    <button class="btn-3d btn-white" type="button" onclick="applyS5Preset('custom')">✏️ 完全自訂</button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-card">
+                        <strong style="font-size:1.05rem; color:#0f172a;">📌 情境與單位</strong>
+                        <label for="s5-title-in">情境標題</label>
+                        <input id="s5-title-in" class="form-input" type="text" value="雞兔同籠大挑戰">
+                        <label for="s5-unit-count-in">數量單位（如：隻、輛、個）</label>
+                        <input id="s5-unit-count-in" class="form-input" type="text" value="隻">
+                        <label for="s5-unit-val-in">屬性總和單位（如：隻腳、個輪子、元）</label>
+                        <input id="s5-unit-val-in" class="form-input" type="text" value="隻腳">
+                    </div>
+
+                    <div class="form-card">
+                        <strong style="font-size:1.05rem; color:#92400e;">🅰️ 項目 A（較小的單位）</strong>
+                        <label for="s5-a-name">名稱</label>
+                        <input id="s5-a-name" class="form-input" type="text" value="雞">
+                        <label for="s5-a-val">單價 / 數值</label>
+                        <input id="s5-a-val" class="form-input" type="number" inputmode="numeric" value="2" oninput="updateS5RangeHint()">
+                        <div style="display:flex; gap:8px;">
+                            <div style="flex:1;">
+                                <label for="s5-a-emoji">圖示 (Emoji)</label>
+                                <input id="s5-a-emoji" class="form-input" type="text" value="🐔" style="text-align:center;">
+                            </div>
+                            <div style="flex:1;">
+                                <label for="s5-a-color">顏色</label>
+                                <select id="s5-a-color" class="form-select">
+                                    <option value="amber" selected>黃棕色</option>
+                                    <option value="blue">銀藍色</option>
+                                    <option value="pink">粉紅色</option>
+                                    <option value="orange">橘紅色</option>
+                                    <option value="green">翠綠色</option>
+                                    <option value="purple">薰衣草紫</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <strong style="font-size:1.05rem; color:#9d174d;">🅱️ 項目 B（較大的單位）</strong>
+                        <label for="s5-b-name">名稱</label>
+                        <input id="s5-b-name" class="form-input" type="text" value="兔子">
+                        <label for="s5-b-val">單價 / 數值</label>
+                        <input id="s5-b-val" class="form-input" type="number" inputmode="numeric" value="4" oninput="updateS5RangeHint()">
+                        <div style="display:flex; gap:8px;">
+                            <div style="flex:1;">
+                                <label for="s5-b-emoji">圖示 (Emoji)</label>
+                                <input id="s5-b-emoji" class="form-input" type="text" value="🐰" style="text-align:center;">
+                            </div>
+                            <div style="flex:1;">
+                                <label for="s5-b-color">顏色</label>
+                                <select id="s5-b-color" class="form-select">
+                                    <option value="pink" selected>粉紅色</option>
+                                    <option value="orange">橘紅色</option>
+                                    <option value="amber">黃棕色</option>
+                                    <option value="blue">銀藍色</option>
+                                    <option value="green">翠綠色</option>
+                                    <option value="purple">薰衣草紫</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-card" style="margin-top:12px; background:#fffbeb; border-color:#fbbf24;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px;">
+                        <div style="flex:1; min-width:140px;">
+                            <label for="s5-total-count">總個數（2～12）</label>
+                            <input id="s5-total-count" class="form-input" type="number" inputmode="numeric" min="2" max="12" value="8" oninput="updateS5RangeHint()">
+                        </div>
+                        <div style="flex:1; min-width:140px;">
+                            <label for="s5-target-sum">目標總數</label>
+                            <input id="s5-target-sum" class="form-input" type="number" inputmode="numeric" value="22" oninput="updateS5RangeHint()">
+                        </div>
+                        <button class="btn-3d btn-white" type="button" onclick="generateValidS5Target()">🎲 一鍵產生合理題目</button>
+                    </div>
+                    <div id="s5-range-hint" style="margin-top:8px; font-weight:800; color:#92400e;"></div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-3d btn-green" style="font-size:1.2rem; padding:14px 28px;" type="button" onclick="startS5Play()">
+                        🚀 開始操作此情境！
+                    </button>
+                </div>
+            </div>
+
+            <!-- 操作區 -->
+            <div id="s5-play-area" style="display:none; flex-direction:column; gap:16px;">
+                <div class="card" style="border-color:#db2777;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                        <h2 id="s5-play-title" class="card-title" style="margin:0;">雞兔同籠大挑戰</h2>
+                        <button class="btn-3d btn-white" style="padding:8px 14px; font-size:0.95rem;" type="button" onclick="backToS5Setup()">
+                            ⚙️ 修改情境
+                        </button>
+                    </div>
+
+                    <div id="s5-question-banner" class="hint-bar" style="margin-top:12px;"></div>
+
+                    <div id="s5-cards" class="s5-card-grid"></div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box stat-5">
+                            <div id="s5-stat-a-label" class="stat-label">項目A</div>
+                            <div id="s5-stat-a-val" class="stat-val">0</div>
+                        </div>
+                        <div class="stat-box stat-10">
+                            <div id="s5-stat-b-label" class="stat-label">項目B</div>
+                            <div id="s5-stat-b-val" class="stat-val">0</div>
+                        </div>
+                        <div class="stat-box stat-tot">
+                            <div id="s5-stat-sum-label" class="stat-label">目前總數</div>
+                            <div id="s5-stat-sum-val" class="stat-val">0</div>
+                        </div>
+                    </div>
+
+                    <div id="s5-diff-box" class="s5-diff-box"></div>
+
+                    <div class="btn-group">
+                        <button id="s5-btn-to-b" class="btn-3d btn-orange" type="button" onclick="s5Exchange(1)">＋1 換成項目B</button>
+                        <button id="s5-btn-to-a" class="btn-3d btn-blue" type="button" onclick="s5Exchange(-1)">－1 換回項目A</button>
+                        <button class="btn-3d btn-purple" type="button" onclick="s5AutoSolve()">✨ 一鍵解答演示</button>
+                        <button class="btn-3d btn-white" type="button" onclick="s5ResetAllA()">全部重設為 A</button>
+                    </div>
+                </div>
+
+                <!-- 同步對應的假設法三步驟算式引導（可展開/收合） -->
+                <div class="card card-purple">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                        <h2 class="card-title" style="margin:0;">🧮 假設法三步驟算式引導</h2>
+                        <button id="s5-toggle-steps-btn" class="btn-3d btn-purple" style="padding:8px 14px; font-size:0.95rem;" type="button" onclick="toggleS5Steps()">
+                            展開算式引導 ▼
+                        </button>
+                    </div>
+                    <div id="s5-steps-body" style="display:none; margin-top:12px; flex-direction:column; gap:10px;">
+                        <div id="s5-step-1" class="step-row" style="border-color:var(--c5-main);"></div>
+                        <div id="s5-step-2" class="step-row" style="border-color:var(--ok-main);"></div>
+                        <div id="s5-step-3" class="step-row" style="border-color:var(--c10-main);"></div>
+                    </div>
+                </div>
+
+                <!-- 即時交換紀錄表 -->
+                <div class="card card-green">
+                    <h2 class="card-title" style="margin:0;">📊 即時交換紀錄表（高亮目前組合）</h2>
+                    <div class="table-wrap">
+                        <table class="record-table">
+                            <thead id="s5-tbl-head"></thead>
+                            <tbody id="s5-tbl-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 浮動提示訊息 -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        /* ==================== Web Audio API 音效系統 ==================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioClass) {
+                    audioCtx = new AudioClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = soundEnabled ? '音效開' : '音效關';
+        }
+
+        function playTone(freq, type, duration, vol) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol || 0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.12));
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + (duration || 0.12));
+            } catch (err) {
+                /* 忽略不支援音效的瀏覽器錯誤 */
+            }
+        }
+
+        function sfxFlip() {
+            playTone(520, 'triangle', 0.08, 0.12);
+            setTimeout(() => playTone(780, 'sine', 0.12, 0.1), 55);
+        }
+
+        function sfxSuccess() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, i) => {
+                setTimeout(() => playTone(n, 'triangle', 0.22, 0.14), i * 85);
+            });
+        }
+
+        function sfxWrong() {
+            playTone(240, 'sawtooth', 0.16, 0.08);
+            setTimeout(() => playTone(190, 'sawtooth', 0.2, 0.08), 110);
+        }
+
+        /* ==================== 全域狀態與工具函式 ==================== */
+        let stars = 0;
+        let toastTimer = null;
+
+        function addStars(n) {
+            stars += n;
+            document.getElementById('starCount').textContent = stars;
+        }
+
+        function showToast(msg, type) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = '';
+            if (type === 'warn') el.classList.add('warn');
+            if (type === 'err') el.classList.add('err');
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.style.display = 'none';
+            }, 2500);
+        }
+
+        function switchLevel(lvl) {
+            playTone(440, 'sine', 0.06, 0.08);
+            for (let i = 1; i <= 5; i++) {
+                const sec = document.getElementById('level-' + i);
+                const nav = document.getElementById('nav-' + i);
+                if (sec) sec.classList.toggle('active', i === lvl);
+                if (nav) nav.classList.toggle('active', i === lvl);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeCoinElement(val, isSmall, extraClass, onClick) {
+            const btn = document.createElement(onClick ? 'button' : 'div');
+            if (onClick) btn.type = 'button';
+            btn.className = 'coin ' + (val === 5 ? 'coin-5' : 'coin-10') + (isSmall ? ' coin-sm' : '') + (extraClass ? ' ' + extraClass : '');
+            btn.innerHTML = isSmall ? String(val) : '<span>' + val + '</span><small>元</small>';
+            if (onClick) btn.onclick = onClick;
+            return btn;
+        }
+
+        /* ==================== 關卡 1：動手換換看 ==================== */
+        const L1_TOTAL = 6;
+        let l1Coins = [5, 5, 5, 5, 5, 5];
+        let l1Visited = new Set([0]);
+        let l1QuizDone = false;
+
+        function renderL1(flippedIdx, deltaDir) {
+            const c10 = l1Coins.filter(c => c === 10).length;
+            const c5 = L1_TOTAL - c10;
+            const total = c5 * 5 + c10 * 10;
+            l1Visited.add(c10);
+
+            const box = document.getElementById('l1-coins');
+            box.innerHTML = '';
+            l1Coins.forEach((val, idx) => {
+                const el = makeCoinElement(val, false, idx === flippedIdx ? 'coin-pop' : '', () => l1ToggleCoin(idx));
+                box.appendChild(el);
+            });
+
+            document.getElementById('l1-c5').textContent = c5;
+            document.getElementById('l1-c10').textContent = c10;
+            document.getElementById('l1-tot').textContent = total;
+            document.getElementById('l1-btn-add').disabled = (c10 === L1_TOTAL);
+            document.getElementById('l1-btn-sub').disabled = (c10 === 0);
+            document.getElementById('l1-progress').textContent = '已收集：' + l1Visited.size + ' / 7';
+
+            const hint = document.getElementById('l1-hint');
+            if (deltaDir === 1) {
+                hint.innerHTML = '⑤ 少 1 個（-5元）→ ⑩ 多 1 個（+10元）＝ 總金額多 5 元！';
+            } else if (deltaDir === -1) {
+                hint.innerHTML = '⑩ 少 1 個（-10元）→ ⑤ 多 1 個（+5元）＝ 總金額少 5 元！';
+            } else if (l1Visited.size === 7) {
+                hint.innerHTML = '🎉 太棒了！7 種組合都收集完成了！';
+            }
+
+            for (let k = 0; k <= 6; k++) {
+                const h = document.getElementById('tbl-h-' + k);
+                const t10 = document.getElementById('tbl-10-' + k);
+                const tot = document.getElementById('tbl-tot-' + k);
+                h.classList.remove('active-col');
+                t10.classList.remove('active-col', 'done');
+                tot.classList.remove('active-col', 'done');
+
+                if (l1Visited.has(k)) {
+                    t10.textContent = k;
+                    tot.textContent = (6 - k) * 5 + k * 10;
+                    t10.classList.add('done');
+                    tot.classList.add('done');
+                }
+                if (k === c10) {
+                    h.classList.add('active-col');
+                    t10.classList.add('active-col');
+                    tot.classList.add('active-col');
+                }
+            }
+        }
+
+        function l1ToggleCoin(idx) {
+            sfxFlip();
+            const old = l1Coins[idx];
+            l1Coins[idx] = old === 5 ? 10 : 5;
+            renderL1(idx, old === 5 ? 1 : -1);
+        }
+
+        function l1Exchange(dir) {
+            if (dir === 1) {
+                const idx = l1Coins.indexOf(5);
+                if (idx !== -1) {
+                    sfxFlip();
+                    l1Coins[idx] = 10;
+                    renderL1(idx, 1);
+                }
+            } else {
+                const idx = l1Coins.lastIndexOf(10);
+                if (idx !== -1) {
+                    sfxFlip();
+                    l1Coins[idx] = 5;
+                    renderL1(idx, -1);
+                }
+            }
+        }
+
+        function l1Set10(k) {
+            sfxFlip();
+            l1Coins = [];
+            for (let i = 0; i < L1_TOTAL; i++) {
+                l1Coins.push(i < k ? 10 : 5);
+            }
+            renderL1(-1, 0);
+        }
+
+        function l1Reset() {
+            l1Set10(0);
+        }
+
+        function checkL1Quiz() {
+            const a1 = parseInt(document.getElementById('l1-ans-1').value, 10);
+            const a2 = parseInt(document.getElementById('l1-ans-2').value, 10);
+            const msg = document.getElementById('l1-quiz-msg');
+            if (a1 === 6 && a2 === 5) {
+                sfxSuccess();
+                msg.textContent = '🎉 完全正確！硬幣總數固定 6 個，每換 1 次多 5 元！';
+                msg.className = 'msg-box msg-ok';
+                if (!l1QuizDone) {
+                    l1QuizDone = true;
+                    addStars(1);
+                    showToast('⭐ 恭喜獲得 1 顆星星！', 'ok');
+                }
+            } else {
+                sfxWrong();
+                msg.textContent = '再看看表格喔：⑤＋⑩ 永遠是 6 個，總金額每次多 5 元！';
+                msg.className = 'msg-box msg-err';
+            }
+        }
+
+        /* ==================== 關卡 2：規律歸納：(10 - 5) × 次數 ==================== */
+        let l2Ex6Done = false;
+        let l2FormulaDone = false;
+        let formulaSlots = [null, null];
+
+        function toggleL2Detail(k) {
+            sfxFlip();
+            const el = document.getElementById('l2-detail-' + k);
+            const isOpen = el.classList.contains('open');
+            if (isOpen) {
+                el.classList.remove('open');
+                return;
+            }
+            const c5 = '<span class="coin coin-5 coin-sm">5</span>';
+            const c10 = '<span class="coin coin-10 coin-sm">10</span>';
+            el.innerHTML =
+                '<div style="background:var(--c5-bg); border:2px solid var(--c5-main); border-radius:10px; padding:6px 10px; font-weight:800;">拿走：' + c5.repeat(k) + ' (-' + (k * 5) + '元)</div>' +
+                '<span style="font-weight:900; font-size:1.2rem;">➔</span>' +
+                '<div style="background:var(--c10-bg); border:2px solid var(--c10-main); border-radius:10px; padding:6px 10px; font-weight:800;">換來：' + c10.repeat(k) + ' (+' + (k * 10) + '元)</div>' +
+                '<span style="font-weight:900; font-size:1.2rem;">＝</span>' +
+                '<div style="background:var(--diff-bg); border:2px solid var(--diff-main); border-radius:10px; padding:6px 10px; font-weight:900; color:var(--ok-main);">淨多：' + c5.repeat(k) + ' (+' + (k * 5) + '元)</div>';
+            el.classList.add('open');
+        }
+
+        function quickFillEx6(k, ans) {
+            document.getElementById('l2-ex6-k').value = k;
+            document.getElementById('l2-ex6-ans').value = ans;
+            checkL2Ex6();
+        }
+
+        function checkL2Ex6() {
+            const k = parseInt(document.getElementById('l2-ex6-k').value, 10);
+            const ans = parseInt(document.getElementById('l2-ex6-ans').value, 10);
+            const msg = document.getElementById('l2-ex6-msg');
+            if (k === 6 && ans === 30) {
+                sfxSuccess();
+                msg.textContent = '🎉 答對了！交換 6 次，多出 (10 - 5) × 6 ＝ 30 元！';
+                msg.className = 'msg-box msg-ok';
+                if (!l2Ex6Done) {
+                    l2Ex6Done = true;
+                    addStars(1);
+                    showToast('⭐ 延伸挑戰答對！獲得 1 顆星星！', 'ok');
+                }
+            } else {
+                sfxWrong();
+                msg.textContent = '再算算看喔！交換 6 次：(10 - 5) × 6 ＝ 5 × 6 ＝ ？';
+                msg.className = 'msg-box msg-err';
+            }
+        }
+
+        function pickFormulaBlock(text) {
+            playTone(500, 'sine', 0.08, 0.1);
+            if (!formulaSlots[0]) {
+                formulaSlots[0] = text;
+            } else if (!formulaSlots[1]) {
+                formulaSlots[1] = text;
+            } else {
+                formulaSlots[0] = text;
+                formulaSlots[1] = null;
+            }
+            renderFormulaSlots();
+        }
+
+        function clearFormulaSlot(i) {
+            formulaSlots[i] = null;
+            renderFormulaSlots();
+        }
+
+        function renderFormulaSlots() {
+            const s0 = document.getElementById('f-slot-0');
+            const s1 = document.getElementById('f-slot-1');
+            s0.textContent = formulaSlots[0] || '？';
+            s1.textContent = formulaSlots[1] || '？';
+            s0.classList.toggle('filled', !!formulaSlots[0]);
+            s1.classList.toggle('filled', !!formulaSlots[1]);
+
+            const msg = document.getElementById('l2-formula-msg');
+            if (formulaSlots[0] && formulaSlots[1]) {
+                if (formulaSlots[0] === '( 10 － 5 )' && formulaSlots[1] === '交換次數') {
+                    sfxSuccess();
+                    msg.textContent = '🎉 太棒了！你成功歸納出：多出來的總金額 ＝ ( 10 － 5 ) × 交換次數！';
+                    msg.className = 'msg-box msg-ok';
+                    if (!l2FormulaDone) {
+                        l2FormulaDone = true;
+                        addStars(1);
+                        showToast('⭐ 公式拼圖完成！獲得 1 顆星星！', 'ok');
+                    }
+                } else {
+                    sfxWrong();
+                    msg.textContent = '順序或積木不太對喔，點一下格子就能清除重拼！';
+                    msg.className = 'msg-box msg-err';
+                }
+            } else {
+                msg.textContent = '';
+            }
+        }
+
+        function updateL2Slider() {
+            const k = parseInt(document.getElementById('l2-slider').value, 10);
+            const c5 = 6 - k;
+            const c10 = k;
+            const diff = 5 * k;
+            const tot = 30 + diff;
+
+            document.getElementById('l2-slider-k').textContent = k;
+            document.getElementById('l2-s-c5').textContent = c5;
+            document.getElementById('l2-s-c10').textContent = c10;
+            document.getElementById('l2-s-tot').textContent = tot;
+            document.getElementById('l2-slider-formula').innerHTML =
+                '(10 - 5) × <span style="color:#dc2626;">' + k + '</span> ＝ 5 × <span style="color:#dc2626;">' + k + '</span> ＝ <span style="color:var(--ok-main);">多 ' + diff + ' 元</span>';
+
+            const box = document.getElementById('l2-slider-coins');
+            box.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                box.appendChild(makeCoinElement(i < k ? 10 : 5, false, '', null));
+            }
+        }
+
+        /* ==================== 關卡 3：實戰任務（假設法） ==================== */
+        let l3Q = { total: 6, ans10: 2, target: 40 };
+        let l3Coins = [];
+        let l3Solved = false;
+
+        function setL3Mode(mode) {
+            playTone(480, 'sine', 0.06, 0.08);
+            const isHands = (mode === 'hands');
+            document.getElementById('l3-panel-hands').style.display = isHands ? 'block' : 'none';
+            document.getElementById('l3-panel-steps').style.display = isHands ? 'none' : 'block';
+            document.getElementById('l3-mode-hands').className = 'btn-3d ' + (isHands ? 'btn-orange' : 'btn-white');
+            document.getElementById('l3-mode-steps').className = 'btn-3d ' + (isHands ? 'btn-white' : 'btn-purple');
+        }
+
+        function loadL3Question(total, ans10) {
+            l3Q = { total: total, ans10: ans10, target: (total - ans10) * 5 + ans10 * 10 };
+            l3Coins = Array(total).fill(5);
+            l3Solved = false;
+
+            document.getElementById('l3-q-total').textContent = total;
+            document.getElementById('l3-q-target').textContent = l3Q.target;
+            document.getElementById('l3-s1-n').textContent = total;
+            document.getElementById('l3-s2-target').textContent = l3Q.target;
+            document.getElementById('l3-s2-all5').textContent = total * 5;
+            document.getElementById('l3-s3-diff').textContent = '金額差';
+            document.getElementById('l3-s3-total').textContent = total;
+            document.getElementById('l3-s3-10show').textContent = '?';
+            ['l3-in-s1', 'l3-in-s2', 'l3-in-s3', 'l3-in-s4'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('l3-steps-msg').textContent = '';
+            document.getElementById('l3-hands-success').style.display = 'none';
+            renderL3Hands(-1);
+        }
+
+        function newL3Question() {
+            const pool = [
+                [6, 1], [6, 3], [6, 4], [6, 5],
+                [8, 2], [8, 3], [8, 5],
+                [7, 2], [7, 4], [5, 2], [5, 3]
+            ];
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            sfxFlip();
+            loadL3Question(pick[0], pick[1]);
+            showToast('🎲 新題目：共 ' + pick[0] + ' 個硬幣，' + ((pick[0] - pick[1]) * 5 + pick[1] * 10) + ' 元！', 'warn');
+        }
+
+        function renderL3Hands(flippedIdx) {
+            const c10 = l3Coins.filter(c => c === 10).length;
+            const c5 = l3Q.total - c10;
+            const money = c5 * 5 + c10 * 10;
+
+            const box = document.getElementById('l3-coins');
+            box.innerHTML = '';
+            l3Coins.forEach((v, idx) => {
+                box.appendChild(makeCoinElement(v, false, idx === flippedIdx ? 'coin-pop' : '', () => {
+                    sfxFlip();
+                    l3Coins[idx] = v === 5 ? 10 : 5;
+                    renderL3Hands(idx);
+                }));
+            });
+
+            document.getElementById('l3-c5').textContent = c5;
+            document.getElementById('l3-c10').textContent = c10;
+            document.getElementById('l3-cur-money').textContent = money;
+            document.getElementById('l3-btn-add').disabled = (c10 === l3Q.total);
+            document.getElementById('l3-btn-sub').disabled = (c10 === 0);
+
+            const hint = document.getElementById('l3-hands-hint');
+            const diff = l3Q.target - money;
+            if (diff === 0) {
+                hint.innerHTML = '🎉 剛剛好 ' + money + ' 元！完成任務！';
+                document.getElementById('l3-hands-success').style.display = 'block';
+                document.getElementById('l3-hands-summary').textContent = '答案：' + c5 + ' 個 ⑤ 元、' + c10 + ' 個 ⑩ 元（' + c5 + '×5 + ' + c10 + '×10 = ' + money + ' 元）';
+                if (!l3Solved) {
+                    l3Solved = true;
+                    sfxSuccess();
+                    addStars(1);
+                    showToast('⭐ 闖關成功！獲得 1 顆星星！', 'ok');
+                }
+            } else if (diff > 0) {
+                hint.innerHTML = '目前 ' + money + ' 元，還少 ' + diff + ' 元，再多換幾個 ⑩！';
+                document.getElementById('l3-hands-success').style.display = 'none';
+            } else {
+                hint.innerHTML = '目前 ' + money + ' 元，超過 ' + (-diff) + ' 元了，換回幾個 ⑤！';
+                document.getElementById('l3-hands-success').style.display = 'none';
+            }
+        }
+
+        function l3Exchange(dir) {
+            if (dir === 1) {
+                const idx = l3Coins.indexOf(5);
+                if (idx !== -1) { sfxFlip(); l3Coins[idx] = 10; renderL3Hands(idx); }
+            } else {
+                const idx = l3Coins.lastIndexOf(10);
+                if (idx !== -1) { sfxFlip(); l3Coins[idx] = 5; renderL3Hands(idx); }
+            }
+        }
+
+        function showL3Hint() {
+            const all5 = l3Q.total * 5;
+            const diff = l3Q.target - all5;
+            document.getElementById('l3-s3-diff').textContent = diff;
+            showToast('小提示：全部 ⑤ 是 ' + all5 + ' 元，差了 ' + diff + ' 元，再除以 (10-5)＝5！', 'warn');
+        }
+
+        function checkL3Steps() {
+            const all5 = l3Q.total * 5;
+            const diff = l3Q.target - all5;
+            const c10 = l3Q.ans10;
+            const c5 = l3Q.total - c10;
+
+            const v1 = parseInt(document.getElementById('l3-in-s1').value, 10);
+            const v2 = parseInt(document.getElementById('l3-in-s2').value, 10);
+            const v3 = parseInt(document.getElementById('l3-in-s3').value, 10);
+            const v4 = parseInt(document.getElementById('l3-in-s4').value, 10);
+
+            if (v2 === diff) document.getElementById('l3-s3-diff').textContent = diff;
+            if (v3 === c10) document.getElementById('l3-s3-10show').textContent = c10;
+
+            const msg = document.getElementById('l3-steps-msg');
+            if (v1 === all5 && v2 === diff && v3 === c10 && v4 === c5) {
+                sfxSuccess();
+                msg.textContent = '🎉 三步驟全部答對！需要 ' + c5 + ' 個 ⑤ 元、' + c10 + ' 個 ⑩ 元！';
+                msg.className = 'msg-box msg-ok';
+                if (!l3Solved) {
+                    l3Solved = true;
+                    addStars(1);
+                    showToast('⭐ 算式挑戰成功！獲得 1 顆星星！', 'ok');
+                }
+            } else {
+                sfxWrong();
+                msg.textContent = '再檢查一下算式喔！需要提示可以點「給我一點提示」。';
+                msg.className = 'msg-box msg-err';
+            }
+        }
+
+        /* ==================== 關卡 4：自由沙盒 ==================== */
+        let sbCoins = [5, 5, 5, 5, 5, 5];
+
+        function updateSandboxConfig() {
+            const total = parseInt(document.getElementById('sb-total-range').value, 10);
+            document.getElementById('sb-total-label').textContent = total;
+            sbCoins = Array(total).fill(5);
+            renderSandbox(-1);
+        }
+
+        function renderSandbox(flippedIdx) {
+            const c10 = sbCoins.filter(c => c === 10).length;
+            const c5 = sbCoins.length - c10;
+            const money = c5 * 5 + c10 * 10;
+
+            const box = document.getElementById('sb-coins');
+            box.innerHTML = '';
+            sbCoins.forEach((v, idx) => {
+                box.appendChild(makeCoinElement(v, false, idx === flippedIdx ? 'coin-pop' : '', () => {
+                    sfxFlip();
+                    sbCoins[idx] = v === 5 ? 10 : 5;
+                    renderSandbox(idx);
+                }));
+            });
+
+            document.getElementById('sb-c5').textContent = c5;
+            document.getElementById('sb-c10').textContent = c10;
+            document.getElementById('sb-cur-money').textContent = money;
+
+            const target = parseInt(document.getElementById('sb-target-input').value, 10);
+            const status = document.getElementById('sb-status');
+            if (!isNaN(target)) {
+                const diff = target - money;
+                if (diff === 0) {
+                    status.textContent = '🎉 達成目標 ' + target + ' 元！（⑤ ' + c5 + ' 個、⑩ ' + c10 + ' 個）';
+                } else if (diff > 0) {
+                    status.textContent = '目標 ' + target + ' 元，目前還少 ' + diff + ' 元';
+                } else {
+                    status.textContent = '目標 ' + target + ' 元，目前超過 ' + (-diff) + ' 元';
+                }
+            } else {
+                status.textContent = '點硬幣可以直接翻面換零錢喔！（總數 ' + sbCoins.length + ' 個）';
+            }
+        }
+
+        function sbExchange(dir) {
+            if (dir === 1) {
+                const idx = sbCoins.indexOf(5);
+                if (idx !== -1) { sfxFlip(); sbCoins[idx] = 10; renderSandbox(idx); }
+            } else {
+                const idx = sbCoins.lastIndexOf(10);
+                if (idx !== -1) { sfxFlip(); sbCoins[idx] = 5; renderSandbox(idx); }
+            }
+        }
+
+        function sbReset() {
+            sfxFlip();
+            sbCoins = sbCoins.map(() => 5);
+            renderSandbox(-1);
+        }
+
+        function sbAutoSolve() {
+            const total = sbCoins.length;
+            const target = parseInt(document.getElementById('sb-target-input').value, 10);
+            const minM = total * 5;
+            const maxM = total * 10;
+            if (isNaN(target) || target < minM || target > maxM || (target - minM) % 5 !== 0) {
+                sfxWrong();
+                showToast('金額必須在 ' + minM + '～' + maxM + ' 元之間，且為 5 的倍數！', 'err');
+                return;
+            }
+            const need10 = (target - minM) / 5;
+            sbCoins = [];
+            for (let i = 0; i < total; i++) {
+                sbCoins.push(i < need10 ? 10 : 5);
+            }
+            sfxSuccess();
+            renderSandbox(-1);
+        }
+
+        /* ==================== 關卡 5：自訂情境百寶箱 ==================== */
+        const S5_COLOR_THEMES = {
+            amber:  { bg: '#fef3c7', border: '#d97706', text: '#78350f' },
+            blue:   { bg: '#e0f2fe', border: '#0284c7', text: '#0c4a6e' },
+            pink:   { bg: '#fce7f3', border: '#db2777', text: '#831843' },
+            orange: { bg: '#ffedd5', border: '#ea580c', text: '#7c2d12' },
+            green:  { bg: '#dcfce7', border: '#16a34a', text: '#14532d' },
+            purple: { bg: '#f3e8ff', border: '#7e22ce', text: '#581c87' }
+        };
+
+        const S5_PRESETS = {
+            chicken: {
+                title: '雞兔同籠大挑戰',
+                unitCount: '隻',
+                unitVal: '隻腳',
+                aName: '雞', aVal: 2, aEmoji: '🐔', aColor: 'amber',
+                bName: '兔子', bVal: 4, bEmoji: '🐰', bColor: 'pink',
+                total: 8, target: 22
+            },
+            vehicle: {
+                title: '汽機車停車場',
+                unitCount: '輛',
+                unitVal: '個輪子',
+                aName: '機車', aVal: 2, aEmoji: '🛵', aColor: 'blue',
+                bName: '汽車', bVal: 4, bEmoji: '🚗', bColor: 'orange',
+                total: 7, target: 20
+            },
+            coin: {
+                title: '早餐店換零錢',
+                unitCount: '個',
+                unitVal: '元',
+                aName: '5元硬幣', aVal: 5, aEmoji: '⑤', aColor: 'blue',
+                bName: '10元硬幣', bVal: 10, bEmoji: '⑩', bColor: 'amber',
+                total: 6, target: 40
+            },
+            custom: {
+                title: '我的自訂數學題',
+                unitCount: '個',
+                unitVal: '分',
+                aName: '小卡片', aVal: 3, aEmoji: '⭐', aColor: 'green',
+                bName: '大卡片', bVal: 5, bEmoji: '🌟', bColor: 'purple',
+                total: 6, target: 22
+            }
+        };
+
+        let s5Cfg = Object.assign({}, S5_PRESETS.chicken);
+        let s5Items = [];
+        let s5Solved = false;
+        let s5StepsOpen = false;
+
+        function applyS5Preset(key) {
+            const p = S5_PRESETS[key];
+            if (!p) return;
+            sfxFlip();
+            document.getElementById('s5-title-in').value = p.title;
+            document.getElementById('s5-unit-count-in').value = p.unitCount;
+            document.getElementById('s5-unit-val-in').value = p.unitVal;
+            document.getElementById('s5-a-name').value = p.aName;
+            document.getElementById('s5-a-val').value = p.aVal;
+            document.getElementById('s5-a-emoji').value = p.aEmoji;
+            document.getElementById('s5-a-color').value = p.aColor;
+            document.getElementById('s5-b-name').value = p.bName;
+            document.getElementById('s5-b-val').value = p.bVal;
+            document.getElementById('s5-b-emoji').value = p.bEmoji;
+            document.getElementById('s5-b-color').value = p.bColor;
+            document.getElementById('s5-total-count').value = p.total;
+            document.getElementById('s5-target-sum').value = p.target;
+            updateS5RangeHint();
+            showToast('已套用「' + p.title + '」情境！', 'ok');
+        }
+
+        function readS5Form() {
+            return {
+                title: (document.getElementById('s5-title-in').value || '自訂情境').trim(),
+                unitCount: (document.getElementById('s5-unit-count-in').value || '個').trim(),
+                unitVal: (document.getElementById('s5-unit-val-in').value || '').trim(),
+                aName: (document.getElementById('s5-a-name').value || '項目A').trim(),
+                aVal: parseInt(document.getElementById('s5-a-val').value, 10),
+                aEmoji: (document.getElementById('s5-a-emoji').value || '🅰️').trim(),
+                aColor: document.getElementById('s5-a-color').value || 'blue',
+                bName: (document.getElementById('s5-b-name').value || '項目B').trim(),
+                bVal: parseInt(document.getElementById('s5-b-val').value, 10),
+                bEmoji: (document.getElementById('s5-b-emoji').value || '🅱️').trim(),
+                bColor: document.getElementById('s5-b-color').value || 'pink',
+                total: parseInt(document.getElementById('s5-total-count').value, 10),
+                target: parseInt(document.getElementById('s5-target-sum').value, 10)
+            };
+        }
+
+        function updateS5RangeHint() {
+            const c = readS5Form();
+            const el = document.getElementById('s5-range-hint');
+            if (isNaN(c.aVal) || isNaN(c.bVal) || c.bVal <= c.aVal) {
+                el.textContent = '⚠️ 請注意：項目B 的數值必須大於 項目A 的數值喔！';
+                el.style.color = '#dc2626';
+                return false;
+            }
+            if (isNaN(c.total) || c.total < 2 || c.total > 12) {
+                el.textContent = '⚠️ 總個數請設定在 2～12 之間。';
+                el.style.color = '#dc2626';
+                return false;
+            }
+            const minV = c.total * c.aVal;
+            const maxV = c.total * c.bVal;
+            const step = c.bVal - c.aVal;
+            const valid = !isNaN(c.target) && c.target >= minV && c.target <= maxV && ((c.target - minV) % step === 0);
+            if (valid) {
+                const ansB = (c.target - minV) / step;
+                el.textContent = '✅ 題目合理！（合法範圍：' + minV + '～' + maxV + ' ' + c.unitVal + '，每次差 ' + step + ' ' + c.unitVal + '，答案為 ' + (c.total - ansB) + ' ' + c.unitCount + c.aName + '、' + ansB + ' ' + c.unitCount + c.bName + '）';
+                el.style.color = '#15803d';
+            } else {
+                el.textContent = '⚠️ 目標總數須介於 ' + minV + '～' + maxV + ' ' + c.unitVal + '，且（目標－' + minV + '）能被 ' + step + ' 整除。可點「一鍵產生合理題目」！';
+                el.style.color = '#dc2626';
+            }
+            return valid;
+        }
+
+        function generateValidS5Target() {
+            const c = readS5Form();
+            if (isNaN(c.aVal) || isNaN(c.bVal) || c.bVal <= c.aVal) {
+                sfxWrong();
+                showToast('請先讓項目B 的數值大於 項目A 喔！', 'err');
+                return;
+            }
+            const total = (!isNaN(c.total) && c.total >= 2 && c.total <= 12) ? c.total : 6;
+            document.getElementById('s5-total-count').value = total;
+            const bCount = Math.floor(Math.random() * (total - 1)) + 1;
+            const target = (total - bCount) * c.aVal + bCount * c.bVal;
+            document.getElementById('s5-target-sum').value = target;
+            sfxFlip();
+            updateS5RangeHint();
+            showToast('已產生合理目標：' + target + ' ' + c.unitVal + '！', 'ok');
+        }
+
+        function startS5Play() {
+            if (!updateS5RangeHint()) {
+                sfxWrong();
+                showToast('題目數值尚未合理，請先調整或點「一鍵產生合理題目」！', 'err');
+                return;
+            }
+            s5Cfg = readS5Form();
+            s5Items = Array(s5Cfg.total).fill('A');
+            s5Solved = false;
+            s5StepsOpen = false;
+
+            document.getElementById('s5-setup-card').style.display = 'none';
+            document.getElementById('s5-play-area').style.display = 'flex';
+            document.getElementById('s5-steps-body').style.display = 'none';
+            document.getElementById('s5-toggle-steps-btn').textContent = '展開算式引導 ▼';
+
+            document.getElementById('s5-play-title').textContent = s5Cfg.title;
+            document.getElementById('s5-question-banner').textContent =
+                '題目：' + s5Cfg.aName + ' 和 ' + s5Cfg.bName + ' 共 ' + s5Cfg.total + ' ' + s5Cfg.unitCount +
+                '，總共 ' + s5Cfg.target + ' ' + s5Cfg.unitVal + '。點選卡片翻轉試試看！';
+            document.getElementById('s5-stat-a-label').textContent = s5Cfg.aEmoji + ' ' + s5Cfg.aName + ' (' + s5Cfg.unitCount + ')';
+            document.getElementById('s5-stat-b-label').textContent = s5Cfg.bEmoji + ' ' + s5Cfg.bName + ' (' + s5Cfg.unitCount + ')';
+            document.getElementById('s5-stat-sum-label').textContent = '目前總數 (' + s5Cfg.unitVal + ')';
+            document.getElementById('s5-btn-to-b').textContent = '＋1 換成' + s5Cfg.bName + ' (+' + (s5Cfg.bVal - s5Cfg.aVal) + ')';
+            document.getElementById('s5-btn-to-a').textContent = '－1 換回' + s5Cfg.aName + ' (-' + (s5Cfg.bVal - s5Cfg.aVal) + ')';
+
+            renderS5Steps();
+            renderS5Play(-1);
+            sfxSuccess();
+        }
+
+        function backToS5Setup() {
+            playTone(440, 'sine', 0.06, 0.08);
+            document.getElementById('s5-play-area').style.display = 'none';
+            document.getElementById('s5-setup-card').style.display = 'block';
+        }
+
+        function toggleS5Steps() {
+            playTone(480, 'sine', 0.06, 0.08);
+            s5StepsOpen = !s5StepsOpen;
+            document.getElementById('s5-steps-body').style.display = s5StepsOpen ? 'flex' : 'none';
+            document.getElementById('s5-toggle-steps-btn').textContent = s5StepsOpen ? '收合算式引導 ▲' : '展開算式引導 ▼';
+        }
+
+        function renderS5Steps() {
+            const allA = s5Cfg.total * s5Cfg.aVal;
+            const diff = s5Cfg.target - allA;
+            const step = s5Cfg.bVal - s5Cfg.aVal;
+            const ansB = diff / step;
+            const ansA = s5Cfg.total - ansB;
+
+            const s1 = document.getElementById('s5-step-1');
+            const s2 = document.getElementById('s5-step-2');
+            const s3 = document.getElementById('s5-step-3');
+            s1.textContent = '1. 假設全部都是【' + s5Cfg.aName + '】：' + s5Cfg.aVal + ' × ' + s5Cfg.total + ' ＝ ' + allA + ' ' + s5Cfg.unitVal;
+            s2.textContent = '2. 實際相差多少：' + s5Cfg.target + ' － ' + allA + ' ＝ ' + diff + ' ' + s5Cfg.unitVal;
+            s3.textContent = '3. 計算換幾次（變成' + s5Cfg.bName + '的個數）：' + diff + ' ÷ (' + s5Cfg.bVal + ' － ' + s5Cfg.aVal + ') ＝ ' + ansB + ' ' + s5Cfg.unitCount + s5Cfg.bName + '（' + s5Cfg.aName + '有 ' + ansA + ' ' + s5Cfg.unitCount + '）';
+        }
+
+        function renderS5Play(flippedIdx) {
+            const countB = s5Items.filter(x => x === 'B').length;
+            const countA = s5Cfg.total - countB;
+            const curSum = countA * s5Cfg.aVal + countB * s5Cfg.bVal;
+            const diff = s5Cfg.target - curSum;
+
+            const tA = S5_COLOR_THEMES[s5Cfg.aColor] || S5_COLOR_THEMES.blue;
+            const tB = S5_COLOR_THEMES[s5Cfg.bColor] || S5_COLOR_THEMES.pink;
+
+            const wrap = document.getElementById('s5-cards');
+            wrap.innerHTML = '';
+            s5Items.forEach((side, idx) => {
+                const isB = side === 'B';
+                const theme = isB ? tB : tA;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 's5-item-card' + (idx === flippedIdx ? ' coin-pop' : '');
+                btn.style.background = theme.bg;
+                btn.style.borderColor = theme.border;
+                btn.style.color = theme.text;
+
+                const eSpan = document.createElement('span');
+                eSpan.className = 's5-item-emoji';
+                eSpan.textContent = isB ? s5Cfg.bEmoji : s5Cfg.aEmoji;
+                const nSpan = document.createElement('span');
+                nSpan.className = 's5-item-name';
+                nSpan.textContent = isB ? s5Cfg.bName : s5Cfg.aName;
+                const vSpan = document.createElement('span');
+                vSpan.className = 's5-item-val';
+                vSpan.textContent = (isB ? s5Cfg.bVal : s5Cfg.aVal) + s5Cfg.unitVal;
+
+                btn.appendChild(eSpan);
+                btn.appendChild(nSpan);
+                btn.appendChild(vSpan);
+                btn.addEventListener('click', () => {
+                    sfxFlip();
+                    s5Items[idx] = side === 'A' ? 'B' : 'A';
+                    renderS5Play(idx);
+                });
+                wrap.appendChild(btn);
+            });
+
+            document.getElementById('s5-stat-a-val').textContent = countA;
+            document.getElementById('s5-stat-b-val').textContent = countB;
+            document.getElementById('s5-stat-sum-val').textContent = curSum;
+            document.getElementById('s5-btn-to-b').disabled = (countB === s5Cfg.total);
+            document.getElementById('s5-btn-to-a').disabled = (countB === 0);
+
+            const diffBox = document.getElementById('s5-diff-box');
+            if (diff === 0) {
+                diffBox.textContent = '🎉 答對囉！目前 ' + curSum + ' ' + s5Cfg.unitVal + ' ＝ 目標 ' + s5Cfg.target + ' ' + s5Cfg.unitVal + '（' + countA + ' ' + s5Cfg.unitCount + s5Cfg.aName + '、' + countB + ' ' + s5Cfg.unitCount + s5Cfg.bName + '）';
+                diffBox.className = 's5-diff-box ok';
+                if (!s5Solved) {
+                    s5Solved = true;
+                    sfxSuccess();
+                    addStars(1);
+                    showToast('⭐ 情境挑戰成功！獲得 1 顆星星！', 'ok');
+                }
+            } else if (diff > 0) {
+                diffBox.textContent = '目前 ' + curSum + ' vs 目標 ' + s5Cfg.target + ' ｜ 相差：還少 ' + diff + ' ' + s5Cfg.unitVal + '（再多換一些 ' + s5Cfg.bName + '！）';
+                diffBox.className = 's5-diff-box';
+            } else {
+                diffBox.textContent = '目前 ' + curSum + ' vs 目標 ' + s5Cfg.target + ' ｜ 相差：超過 ' + (-diff) + ' ' + s5Cfg.unitVal + '（換回一些 ' + s5Cfg.aName + '！）';
+                diffBox.className = 's5-diff-box';
+            }
+
+            renderS5Table(countB);
+        }
+
+        function renderS5Table(activeB) {
+            const thead = document.getElementById('s5-tbl-head');
+            const tbody = document.getElementById('s5-tbl-body');
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+
+            const trA = document.createElement('tr');
+            const thA = document.createElement('th');
+            thA.className = 'row-head-5';
+            thA.textContent = s5Cfg.aEmoji + ' ' + s5Cfg.aName;
+            trA.appendChild(thA);
+
+            const trB = document.createElement('tr');
+            const thB = document.createElement('th');
+            thB.className = 'row-head-10';
+            thB.textContent = s5Cfg.bEmoji + ' ' + s5Cfg.bName;
+            trB.appendChild(thB);
+
+            const trS = document.createElement('tr');
+            const thS = document.createElement('th');
+            thS.className = 'row-head-tot';
+            thS.textContent = '總數(' + s5Cfg.unitVal + ')';
+            trS.appendChild(thS);
+
+            for (let k = 0; k <= s5Cfg.total; k++) {
+                const aCnt = s5Cfg.total - k;
+                const sumVal = aCnt * s5Cfg.aVal + k * s5Cfg.bVal;
+                const isAct = (k === activeB);
+
+                const cA = document.createElement('th');
+                cA.textContent = aCnt;
+                cA.style.cursor = 'pointer';
+                if (isAct) cA.className = 'active-col';
+                cA.addEventListener('click', () => s5SetB(k));
+                trA.appendChild(cA);
+
+                const cB = document.createElement('td');
+                cB.textContent = k;
+                cB.style.cursor = 'pointer';
+                if (isAct) cB.className = 'active-col';
+                cB.addEventListener('click', () => s5SetB(k));
+                trB.appendChild(cB);
+
+                const cS = document.createElement('td');
+                cS.textContent = sumVal;
+                cS.style.cursor = 'pointer';
+                if (isAct) cS.className = 'active-col';
+                cS.addEventListener('click', () => s5SetB(k));
+                trS.appendChild(cS);
+            }
+
+            thead.appendChild(trA);
+            tbody.appendChild(trB);
+            tbody.appendChild(trS);
+        }
+
+        function s5SetB(k) {
+            sfxFlip();
+            s5Items = [];
+            for (let i = 0; i < s5Cfg.total; i++) {
+                s5Items.push(i < k ? 'B' : 'A');
+            }
+            renderS5Play(-1);
+        }
+
+        function s5Exchange(dir) {
+            if (dir === 1) {
+                const idx = s5Items.indexOf('A');
+                if (idx !== -1) { sfxFlip(); s5Items[idx] = 'B'; renderS5Play(idx); }
+            } else {
+                const idx = s5Items.lastIndexOf('B');
+                if (idx !== -1) { sfxFlip(); s5Items[idx] = 'A'; renderS5Play(idx); }
+            }
+        }
+
+        function s5ResetAllA() {
+            s5SetB(0);
+        }
+
+        function s5AutoSolve() {
+            const needB = (s5Cfg.target - s5Cfg.total * s5Cfg.aVal) / (s5Cfg.bVal - s5Cfg.aVal);
+            s5Items = [];
+            for (let i = 0; i < s5Cfg.total; i++) {
+                s5Items.push(i < needB ? 'B' : 'A');
+            }
+            sfxSuccess();
+            renderS5Play(-1);
+            showToast('✨ 已為您翻轉至正確答案：' + (s5Cfg.total - needB) + ' ' + s5Cfg.unitCount + s5Cfg.aName + '、' + needB + ' ' + s5Cfg.unitCount + s5Cfg.bName + '！', 'ok');
+        }
+
+        /* ==================== 初始化 ==================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderL1(-1, 0);
+            updateL2Slider();
+            setL3Mode('hands');
+            loadL3Question(6, 2);
+            renderSandbox(-1);
+            updateS5RangeHint();
+        });
+    </script>
+</body>
+</html>
